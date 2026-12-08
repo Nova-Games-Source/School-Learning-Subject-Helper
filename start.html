@@ -45,7 +45,11 @@
         <input type="text" name="q" placeholder="Search the web with DuckDuckGo" autocomplete="off" aria-label="Search the web">
         <button type="submit">Search</button>
       </form>
-
+      <div id="answerbox" style="display:none;width:min(520px,90vw);text-align:left;background:#fff;border:2px solid #063a5c;border-radius:16px;padding:14px 18px;color:#111;font-size:16px;line-height:1.45">
+        <div id="anstitle" style="font-weight:700;margin-bottom:6px"></div>
+        <div id="anstext"></div>
+        <div id="anslinks" style="margin-top:10px;font-size:14px"></div>
+      </div>
     </main>
   </div>
   <script>
@@ -69,6 +73,28 @@
             if (go && url) window.location.href = url;
           });
         </script>
+<script>
+(function(){
+  var f=document.getElementById('searchform'),box=document.getElementById('answerbox'),
+      t=document.getElementById('anstitle'),x=document.getElementById('anstext'),l=document.getElementById('anslinks');
+  function links(q,wiki){
+    l.textContent='';
+    if(wiki){var a=document.createElement('a');a.href=wiki;a.target='_blank';a.rel='noopener';a.textContent='Read more on Wikipedia';l.appendChild(a);l.appendChild(document.createTextNode('  \u00b7  '));}
+    var d=document.createElement('a');d.href='https://duckduckgo.com/?q='+encodeURIComponent(q);d.target='_blank';d.rel='noopener';d.textContent='Search DuckDuckGo';l.appendChild(d);
+  }
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var q=f.q.value.trim();if(!q)return;
+    box.style.display='block';t.textContent=q;x.textContent='Looking that up...';links(q,'');
+    var url='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=extracts%7Cinfo&exintro=1&explaintext=1&exsentences=4&inprop=url&format=json&origin=*';
+    fetch(url).then(function(r){return r.json()}).then(function(j){
+      var p=j&&j.query&&j.query.pages;p=p&&p[Object.keys(p)[0]];
+      if(p&&p.extract){t.textContent=p.title;x.textContent=p.extract;links(q,p.fullurl);}
+      else{x.textContent='I could not find a quick answer for that. Try DuckDuckGo below.';}
+    }).catch(function(){x.textContent='Could not load an answer right now. Try DuckDuckGo below.';});
+  });
+})();
+</script>
 </body>
   <script src="auth.js?v=14"></script><script src="cloak.js"></script>
   <!-- Based on DotGUI by DotLYHiyou, licensed under the Apache License 2.0. See the LICENSE file. -->
