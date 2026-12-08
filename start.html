@@ -82,10 +82,31 @@
     if(wiki){var a=document.createElement('a');a.href=wiki;a.target='_blank';a.rel='noopener';a.textContent='Read more on Wikipedia';l.appendChild(a);l.appendChild(document.createTextNode('  \u00b7  '));}
     var d=document.createElement('a');d.href='https://duckduckgo.com/?q='+encodeURIComponent(q);d.target='_blank';d.rel='noopener';d.textContent='Search DuckDuckGo';l.appendChild(d);
   }
+  function calc(str){
+    var s=str.toLowerCase().replace(/^(what is|what's|whats|calculate|solve|compute)\s+/,'').replace(/[?=]+\s*$/,'')
+      .replace(/\bplus\b/g,'+').replace(/\bminus\b/g,'-').replace(/\btimes\b|\bmultiplied by\b/g,'*').replace(/\bdivided by\b|\bover\b/g,'/')
+      .replace(/\bto the power of\b/g,'^').replace(/(\d)\s*x\s*(?=[\d(])/g,'$1*').replace(/\u00d7/g,'*').replace(/\u00f7/g,'/').replace(/,/g,'');
+    var m=s.match(/^([\d.]+)\s*%\s*of\s*([\d.]+)$/);if(m)return parseFloat(m[1])*parseFloat(m[2])/100;
+    if(!/^[\d+\-*\/^%().\s]*(sqrt\(|[\d+\-*\/^%().\s])*$/.test(s)||!/\d/.test(s)||!/[+\-*\/^%]|sqrt/.test(s))return null;
+    var i=0;
+    function ws(){while(s[i]===' ')i++}
+    function num(){ws();
+      if(s.substr(i,5)==='sqrt('){i+=5;var v=add();ws();if(s[i]!==')')throw 0;i++;return Math.sqrt(v)}
+      if(s[i]==='('){i++;var v=add();ws();if(s[i]!==')')throw 0;i++;return v}
+      if(s[i]==='-'){i++;return -pow()}
+      var st=i;while(/[\d.]/.test(s[i]||''))i++;if(st===i)throw 0;var n=parseFloat(s.slice(st,i));if(isNaN(n))throw 0;
+      ws();if(s[i]==='%'){i++;n=n/100}return n}
+    function pow(){var b=num();ws();if(s[i]==='^'){i++;return Math.pow(b,pow())}return b}
+    function mul(){var v=pow();for(;;){ws();var c=s[i];if(c==='*'){i++;v*=pow()}else if(c==='/'){i++;v/=pow()}else return v}}
+    function add(){var v=mul();for(;;){ws();var c=s[i];if(c==='+'){i++;v+=mul()}else if(c==='-'){i++;v-=mul()}else return v}}
+    try{var r=add();ws();if(i!==s.length||!isFinite(r))return null;return r}catch(e){return null}
+  }
   f.addEventListener('submit',function(e){
     e.preventDefault();
     var q=f.q.value.trim();if(!q)return;
-    box.style.display='block';t.textContent=q;x.textContent='Looking that up...';links(q,'');
+    box.style.display='block';t.textContent=q;
+    var c=calc(q);if(c!==null){t.textContent=q+' =';x.textContent=String(Math.round(c*1e10)/1e10);links(q,'');return;}
+    x.textContent='Looking that up...';links(q,'');
     var url='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=extracts%7Cinfo&exintro=1&explaintext=1&exsentences=4&inprop=url&format=json&origin=*';
     fetch(url).then(function(r){return r.json()}).then(function(j){
       var p=j&&j.query&&j.query.pages;p=p&&p[Object.keys(p)[0]];
