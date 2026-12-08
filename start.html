@@ -16,6 +16,10 @@
         <span aria-hidden="true">Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.</span>
       </div>
     </div>
+    <div id="adboard" style="display:none;position:relative;width:100%;height:110px;overflow:hidden;background:#000;border-bottom:1px solid rgba(0,242,255,0.25)">
+      <img id="adimg" alt="Advertisement" style="width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s">
+      <a id="adlink" target="_blank" rel="noopener noreferrer" style="position:absolute;right:8px;bottom:6px;background:#000;color:#fff;padding:4px 10px;font:13px/1.2 system-ui,sans-serif;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none"></a>
+    </div>
     <nav>
       <button type="button" class="nav-btn nav-home-btn" aria-current="page"  onclick="location.href='start.html'">
         <img src="favicon.ico" width="40px" height="40px" alt="Home">
@@ -45,6 +49,7 @@
         <input type="text" name="q" placeholder="Search the web with DuckDuckGo" autocomplete="off" aria-label="Search the web">
         <button type="submit">Search</button>
       </form>
+      <button type="button" id="adreq-btn" style="padding:10px 18px;font-size:15px;border-radius:999px;border:2px solid #063a5c;background:#fff;color:#063a5c;cursor:pointer">Request to put an ad</button>
       <div id="answerbox" style="display:none;width:min(520px,90vw);text-align:left;background:#fff;border:2px solid #063a5c;border-radius:16px;padding:14px 18px;color:#111;font-size:16px;line-height:1.45">
         <div id="anstitle" style="font-weight:700;margin-bottom:6px"></div>
         <div id="anstext"></div>
@@ -116,7 +121,49 @@
   });
 })();
 </script>
+<script>
+(function(){
+  var ads=[],ai=0,board=document.getElementById('adboard'),img=document.getElementById('adimg'),lnk=document.getElementById('adlink');
+  function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}}
+  function show(){var a=ads[ai%ads.length];img.style.opacity=0;setTimeout(function(){img.src=a.image;img.alt=a.site;lnk.href=a.link;lnk.textContent=host(a.link);img.style.opacity=1},250)}
+  function startAds(r){if(!r||!r.ok||!r.ads.length)return;ads=r.ads;board.style.display='block';ai=0;show();if(ads.length>1)setInterval(function(){ai++;show()},5000)}
+  function el(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
+  function shrink(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onerror=function(){rej()};fr.onload=function(){var im=new Image();im.onerror=function(){rej()};im.onload=function(){
+    var w=Math.min(1000,im.width),h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+    var q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>500000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}if(d.length>500000)rej();else res(d)};im.src=fr.result};fr.readAsDataURL(file)})}
+  var ERR={signin:'Please sign in again.',name:'Type the name of your website (up to 60 letters).',link:'The link must start with http:// or https://',image:'That photo could not be used. Try a different one.',toomany:'You already have 3 requests waiting. Please wait for a decision.',full:'Too many requests right now. Try again later.'};
+  function openForm(){
+    var o=el('div','position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px');
+    var b=el('div','background:#fff;color:#111;border-radius:14px;padding:18px;width:min(420px,100%);font:15px system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto');
+    var f='padding:10px;border:1px solid #888;border-radius:8px;font-size:16px;width:100%';
+    var name=el('input',f);name.placeholder='Website name';name.maxLength=60;
+    var link=el('input',f);link.placeholder='Website link (https://...)';link.type='url';
+    var file=el('input',f);file.type='file';file.accept='image/*';
+    var msg=el('div','min-height:20px;color:#b00020');
+    var go=el('button','padding:10px;border:0;border-radius:8px;background:#063a5c;color:#fff;font-size:16px;cursor:pointer','Send request');
+    var cl=el('button','padding:10px;border:0;border-radius:8px;background:#ddd;color:#111;font-size:16px;cursor:pointer','Cancel');
+    b.appendChild(el('div','font-weight:700;font-size:18px','Request to put an ad'));
+    b.appendChild(el('div','color:#444','Send your website name, link and a photo. The admin will look at it first. If it is accepted, your photo shows on the ad board with your link.'));
+    [name,link,file,msg,go,cl].forEach(function(x){b.appendChild(x)});o.appendChild(b);document.body.appendChild(o);
+    cl.onclick=function(){o.remove()};
+    go.onclick=function(){
+      msg.style.color='#b00020';
+      if(!name.value.trim()){msg.textContent=ERR.name;return}
+      if(!/^https?:\/\/\S+$/i.test(link.value.trim())){msg.textContent=ERR.link;return}
+      if(!file.files[0]){msg.textContent='Choose a photo for your ad.';return}
+      if(!window.novaAuth||!window.novaAuth.call){msg.textContent='Please wait a moment and try again.';return}
+      go.disabled=true;msg.style.color='#333';msg.textContent='Sending...';
+      shrink(file.files[0]).then(function(d){return window.novaAuth.call('nova_ad_request',{p_site:name.value.trim(),p_link:link.value.trim(),p_image:d})}).then(function(r){
+        if(r&&r.ok){b.textContent='';b.appendChild(el('div','font-weight:700;font-size:18px','Request sent!'));b.appendChild(el('div','color:#444','The admin will review it. If it is accepted, it will show on the ad board.'));var ok=el('button','padding:10px;border:0;border-radius:8px;background:#063a5c;color:#fff;font-size:16px;cursor:pointer','Done');ok.onclick=function(){o.remove()};b.appendChild(ok)}
+        else{go.disabled=false;msg.style.color='#b00020';msg.textContent=ERR[r&&r.error]||'Could not send. Try again.'}
+      }).catch(function(){go.disabled=false;msg.style.color='#b00020';msg.textContent='That photo could not be used or the server could not be reached.'});
+    };
+  }
+  document.getElementById('adreq-btn').onclick=openForm;
+  var tries=0,iv=setInterval(function(){tries++;if(window.novaAuth&&window.novaAuth.call){clearInterval(iv);window.novaAuth.call('nova_ads').then(startAds).catch(function(){})}else if(tries>80)clearInterval(iv)},250);
+})();
+</script>
 </body>
-  <script src="auth.js?v=14"></script><script src="cloak.js"></script>
+  <script src="auth.js?v=15"></script><script src="cloak.js"></script>
   <!-- Based on DotGUI by DotLYHiyou, licensed under the Apache License 2.0. See the LICENSE file. -->
 </html>

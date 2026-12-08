@@ -99,9 +99,10 @@
       var bs = 'display:block;width:100%;margin:6px 0;padding:9px;border-radius:6px;border:0;color:#fff;font-size:14px;cursor:pointer;background:#2d6cff';
       adminBtn = el('button', 'position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:8px 14px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;font:14px sans-serif;cursor:pointer;opacity:.85', 'Admin');
       adminPanel = el('div', 'display:none;position:fixed;left:12px;bottom:56px;z-index:2147483000;width:260px;max-width:calc(100vw - 24px);padding:14px;border-radius:10px;border:1px solid #444;background:#111;color:#fff;font:14px sans-serif');
-      var users = el('button', bs, 'Users & sign-ins'); lockBtn = el('button', bs, ''); var out = el('button', bs + ';background:#555', 'Sign out');
+      var users = el('button', bs, 'Users & sign-ins'), ads = el('button', bs, 'Ad requests'); lockBtn = el('button', bs, ''); var out = el('button', bs + ';background:#555', 'Sign out');
       adminPanel.appendChild(el('div', 'font-weight:bold;margin-bottom:6px', 'Admin panel'));
-      [users, lockBtn, out].forEach(function (b) { adminPanel.appendChild(b); });
+      [users, ads, lockBtn, out].forEach(function (b) { adminPanel.appendChild(b); });
+      ads.onclick = openAds;
       syncLock();
       adminBtn.onclick = function () { adminPanel.style.display = adminPanel.style.display === 'none' ? 'block' : 'none'; };
       users.onclick = openUsers;
@@ -115,6 +116,45 @@
       document.body.appendChild(adminBtn); document.body.appendChild(adminPanel);
     }
     function syncLock() { if (!lockBtn) return; lockBtn.textContent = locked ? 'Lockdown is ON - tap to end' : 'Start lockdown'; lockBtn.style.background = locked ? '#c33' : '#2d6cff'; }
+    var adsView;
+    function openAds() {
+      if (adsView) return;
+      adsView = el('div', 'position:fixed;inset:0;z-index:2147483001;background:#000;color:#fff;font:14px sans-serif;overflow:auto;padding:16px');
+      var top = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px');
+      var close = el('button', 'padding:8px 14px;border-radius:6px;border:0;background:#555;color:#fff;cursor:pointer', 'Close');
+      close.onclick = function () { adsView.remove(); adsView = null; };
+      top.appendChild(el('h2', 'margin:0', 'Ad requests')); top.appendChild(close);
+      var info = el('p', 'color:#aaa;margin:0 0 10px', 'Loading...'), list = el('div');
+      adsView.appendChild(top); adsView.appendChild(info); adsView.appendChild(list); document.body.appendChild(adsView);
+      function setStatus(id, st) {
+        rpc('nova_admin_ad_set', { p_token: token, p_id: id, p_status: st }).then(function (r) { if (r && r.ok) load(); else alert('Could not change that ad.'); })
+          .catch(function () { alert('Could not reach the server.'); });
+      }
+      function load() {
+        rpc('nova_admin_ads', { p_token: token }).then(function (r) {
+          if (!r || !r.ok) { info.textContent = 'Could not load ad requests.'; return; }
+          var pend = r.ads.filter(function (x) { return x.status === 'pending'; }).length;
+          info.textContent = pend + ' waiting for your decision, ' + r.ads.length + ' total';
+          list.textContent = '';
+          r.ads.forEach(function (x) {
+            var row = el('div', 'border:1px solid #333;border-radius:8px;padding:10px;margin:8px 0');
+            var img = el('img', 'max-width:100%;max-height:220px;display:block;border-radius:6px;margin-bottom:8px'); img.src = x.image;
+            row.appendChild(img);
+            row.appendChild(el('div', 'font-weight:bold;word-break:break-all', x.site + '  (' + x.status + ')'));
+            var a = el('a', 'color:#6cf;word-break:break-all', x.link); a.href = x.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.appendChild(a);
+            row.appendChild(el('div', 'color:#aaa;margin:4px 0 8px', 'Requested by ' + x.user + ' on ' + fmt(x.at)));
+            var bar = el('div', 'display:flex;gap:8px;flex-wrap:wrap');
+            function b(t, bg, st, ask) { var q = el('button', 'padding:8px 14px;border-radius:6px;border:0;color:#fff;cursor:pointer;background:' + bg, t); q.onclick = function () { if (ask && !confirm(ask)) return; setStatus(x.id, st); }; bar.appendChild(q); }
+            if (x.status !== 'approved') b('Accept', '#2a9d4a', 'approved');
+            if (x.status === 'approved') b('Take down', '#b8860b', 'rejected');
+            if (x.status === 'pending') b('Decline', '#c33', 'rejected');
+            b('Delete', '#555', 'deleted', 'Delete this ad request for good?');
+            row.appendChild(bar); list.appendChild(row);
+          });
+        }).catch(function () { info.textContent = 'Could not reach the server.'; });
+      }
+      load();
+    }
     function fmt(t) { try { return t ? new Date(t).toLocaleString() : '-'; } catch (e) { return '-'; } }
     function openUsers() {
       if (usersView) return;
@@ -185,6 +225,7 @@
       if (r && r.ok) {
         window.novaAuth = {
           user: r.user, admin: !!r.admin,
+          call: function (fn, args) { args = args || {}; args.p_token = token; return rpc(fn, args); },
           signOut: function () { ss(TOK, null); location.reload(); },
           deleteAccount: function () {
             if (r.admin) { alert('The admin account cannot be deleted.'); return; }
