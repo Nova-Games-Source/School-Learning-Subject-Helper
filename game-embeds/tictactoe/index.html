@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Tic-Tac-Toe</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1d2e;color:#fff;font-family:system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}button{font:inherit;padding:8px 16px;border:0;border-radius:8px;background:#099eda;color:#fff;cursor:pointer}#msg{min-height:24px;font-size:18px}
+#b{display:grid;grid-template-columns:repeat(3,90px);gap:6px}.s{width:90px;height:90px;font-size:56px;background:#102a43;border:2px solid #099eda;border-radius:8px;padding:0}</style></head><body>
+<div id="msg">Your turn (X)</div><div id="b"></div><button id="r">New game</button>
+<script>
+var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],B,over,bd=document.getElementById('b'),m=document.getElementById('msg');
+function win(b){for(var i=0;i<8;i++){var l=L[i];if(b[l[0]]&&b[l[0]]==b[l[1]]&&b[l[0]]==b[l[2]])return b[l[0]]}return b.every(Boolean)?'T':null}
+function mm(b,p){var w=win(b);if(w=='O')return 1;if(w=='X')return -1;if(w=='T')return 0;var best=p=='O'?-2:2;
+ for(var i=0;i<9;i++)if(!b[i]){b[i]=p;var v=mm(b,p=='O'?'X':'O');b[i]='';if(p=='O'?v>best:v<best)best=v}return best}
+function ai(){var best=-2,mv=-1;for(var i=0;i<9;i++)if(!B[i]){B[i]='O';var v=mm(B,'X');B[i]='';if(v>best){best=v;mv=i}}B[mv]='O'}
+function fin(){var w=win(B);if(w){over=true;m.textContent=w=='T'?"It's a tie!":w=='X'?'You win!':'Computer wins!'}}
+function draw(){bd.innerHTML='';B.forEach(function(v,i){var s=document.createElement('button');s.className='s';s.textContent=v;s.style.color=v=='X'?'#3ddc97':'#ff5a5f';s.onclick=function(){if(over||B[i])return;B[i]='X';fin();if(!over){ai();fin()}draw()};bd.appendChild(s)})}
+function reset(){B=Array(9).fill('');over=false;m.textContent='Your turn (X)';draw()}
+document.getElementById('r').onclick=reset;reset();
+</script></body></html>

@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Connect Four</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1d2e;color:#fff;font-family:system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}button{font:inherit;padding:8px 16px;border:0;border-radius:8px;background:#099eda;color:#fff;cursor:pointer}#msg{min-height:24px;font-size:18px}
+#b{display:grid;grid-template-columns:repeat(7,46px);gap:4px;background:#099eda;padding:8px;border-radius:10px}.h{width:46px;height:46px;border-radius:50%;background:#0b1d2e;border:0;padding:0}</style></head><body>
+<div id="msg">Your turn (red). Tap a column.</div><div id="b"></div><button id="r">New game</button>
+<script>
+var R=6,C=7,B,over,bd=document.getElementById('b'),m=document.getElementById('msg');
+function drop(b,c,p){for(var r=R-1;r>=0;r--)if(!b[r][c]){b[r][c]=p;return r}return -1}
+function won(b,p){for(var r=0;r<R;r++)for(var c=0;c<C;c++)for(var d=0;d<4;d++){var dr=[0,1,1,1][d],dc=[1,0,1,-1][d],k=0;
+ for(;k<4;k++){var rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=R||cc<0||cc>=C||b[rr][cc]!=p)break}if(k==4)return true}return false}
+function copy(b){return b.map(function(r){return r.slice()})}
+function ai(){var cols=[0,1,2,3,4,5,6].filter(function(c){return !B[0][c]});
+ for(var i=0;i<cols.length;i++){var t=copy(B);drop(t,cols[i],2);if(won(t,2))return cols[i]}
+ for(i=0;i<cols.length;i++){t=copy(B);drop(t,cols[i],1);if(won(t,1))return cols[i]}
+ var good=cols.filter(function(c){var t=copy(B);drop(t,c,2);var bad=false;for(var j=0;j<C;j++){if(!t[0][j]){var u=copy(t);drop(u,j,1);if(won(u,1))bad=true}}return !bad});
+ var pool=good.length?good:cols;pool.sort(function(a,b){return Math.abs(a-3)-Math.abs(b-3)+(Math.random()-.5)*2});return pool[0]}
+function draw(){bd.innerHTML='';for(var r=0;r<R;r++)for(var c=0;c<C;c++){(function(c,v){var h=document.createElement('button');h.className='h';h.style.background=v==1?'#ff5a5f':v==2?'#ffd23f':'#0b1d2e';h.onclick=function(){play(c)};bd.appendChild(h)})(c,B[r][c])}}
+function end(){if(won(B,1)){over=true;m.textContent='You win!'}else if(won(B,2)){over=true;m.textContent='Computer wins!'}else if(B[0].every(Boolean)){over=true;m.textContent="It's a tie!"}}
+function play(c){if(over||B[0][c])return;drop(B,c,1);end();if(!over){drop(B,ai(),2);end()}draw()}
+function reset(){B=[];for(var r=0;r<R;r++)B.push(Array(C).fill(0));over=false;m.textContent='Your turn (red). Tap a column.';draw()}
+document.getElementById('r').onclick=reset;reset();
+</script></body></html>

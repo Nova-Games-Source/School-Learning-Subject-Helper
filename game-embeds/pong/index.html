@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Pong</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1d2e;color:#fff;font-family:system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}button{font:inherit;padding:8px 16px;border:0;border-radius:8px;background:#099eda;color:#fff;cursor:pointer}#msg{min-height:24px;font-size:18px}
+canvas{background:#0b1d2e;border:2px solid #099eda;max-width:100%}</style></head><body>
+<div id="msg">You 0 - 0 Computer</div><canvas id="c" width="600" height="360"></canvas>
+<div>Move with mouse, finger, or Up/Down arrows. First to 7 wins.</div><button id="r">Restart</button>
+<script>
+var c=document.getElementById('c'),x=c.getContext('2d'),W=600,H=360,py,cy,bx,by,vx,vy,ps,cs,over,up=0,dn=0;
+function serve(dirn){bx=W/2;by=H/2;vx=4*dirn;vy=(Math.random()*4-2)}
+function reset(){py=cy=H/2-30;ps=cs=0;over=false;serve(1);upd()}
+function upd(){document.getElementById('msg').textContent=over?(ps>cs?'You win! ':'Computer wins. ')+ps+' - '+cs:'You '+ps+' - '+cs+' Computer'}
+function step(){if(!over){
+ if(up)py-=6;if(dn)py+=6;py=Math.max(0,Math.min(H-60,py));
+ var t=by-30;cy+=Math.max(-3.4,Math.min(3.4,t-cy));cy=Math.max(0,Math.min(H-60,cy));
+ bx+=vx;by+=vy;if(by<4||by>H-4)vy=-vy;
+ if(vx<0&&bx<24&&bx>10&&by>py-4&&by<py+64){vx=-vx*1.05;vy+=(by-(py+30))/8;bx=24}
+ if(vx>0&&bx>W-24&&bx<W-10&&by>cy-4&&by<cy+64){vx=-vx*1.05;vy+=(by-(cy+30))/8;bx=W-24}
+ if(bx<0){cs++;serve(1);upd()}if(bx>W){ps++;serve(-1);upd()}
+ if(ps>=7||cs>=7){over=true;upd()}}
+ x.fillStyle='#0b1d2e';x.fillRect(0,0,W,H);x.fillStyle='#234';for(var i=0;i<H;i+=24)x.fillRect(W/2-2,i,4,12);
+ x.fillStyle='#fff';x.fillRect(10,py,10,60);x.fillRect(W-20,cy,10,60);x.beginPath();x.arc(bx,by,7,0,7);x.fill();requestAnimationFrame(step)}
+document.addEventListener('keydown',function(e){if(e.key=='ArrowUp'){up=1;e.preventDefault()}if(e.key=='ArrowDown'){dn=1;e.preventDefault()}});
+document.addEventListener('keyup',function(e){if(e.key=='ArrowUp')up=0;if(e.key=='ArrowDown')dn=0});
+function mv(cy2){var r=c.getBoundingClientRect();py=(cy2-r.top)*H/r.height-30}
+c.addEventListener('mousemove',function(e){mv(e.clientY)});c.addEventListener('touchmove',function(e){mv(e.touches[0].clientY);e.preventDefault()},{passive:false});
+document.getElementById('r').onclick=reset;reset();step();
+</script></body></html>

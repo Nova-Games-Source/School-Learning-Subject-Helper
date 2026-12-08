@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Solitaire</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1d2e;color:#fff;font-family:system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}button{font:inherit;padding:8px 16px;border:0;border-radius:8px;background:#099eda;color:#fff;cursor:pointer}#msg{min-height:24px;font-size:18px}
+#t{display:flex;gap:4px;align-items:flex-start;width:100%;max-width:560px;justify-content:center}.col{flex:1;min-height:110px;position:relative}.cd{width:100%;aspect-ratio:5/7;border-radius:5px;background:#fff;color:#000;font-size:clamp(10px,3vw,16px);font-weight:700;padding:2px;border:2px solid #345}.cd.red{color:#d11}.cd.dn{background:#099eda}.cd.sel{outline:3px solid #ffd23f}.cd.emp{background:transparent;border:2px dashed #345}.st{margin-top:-155%}.st.f{margin-top:-170%}#top{display:flex;gap:4px;width:100%;max-width:560px}#top>div{flex:1}</style></head><body>
+<div id="msg">Tap a card, then where to move it. Tap the deck to draw.</div>
+<div id="top"><div id="stock"></div><div id="waste"></div><div></div><div id="f0"></div><div id="f1"></div><div id="f2"></div><div id="f3"></div></div>
+<div id="t"></div><button id="r">New game</button>
+<script>
+var S=['♠','♥','♦','♣'],RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],stock,waste,found,tab,sel;
+function red(c){return c.s==1||c.s==2}
+function neu(){var d=[];for(var s=0;s<4;s++)for(var r=0;r<13;r++)d.push({s:s,r:r,up:false});d.sort(function(){return Math.random()-.5});
+ tab=[];for(var i=0;i<7;i++){tab.push([]);for(var j=0;j<=i;j++){var c=d.pop();c.up=j==i;tab[i].push(c)}}stock=d;waste=[];found=[[],[],[],[]];sel=null;document.getElementById('msg').textContent='Tap a card, then where to move it. Tap the deck to draw.';draw()}
+function el(c,extra){var d=document.createElement('div');if(!c){d.className='cd emp';return d}d.className='cd'+(c.up?(red(c)?' red':''):' dn')+(extra||'');if(c.up)d.textContent=RK[c.r]+S[c.s];return d}
+function draw(){var st=document.getElementById('stock');st.innerHTML='';var a=el(stock.length?{up:false}:null);a.onclick=function(){if(stock.length){var c=stock.pop();c.up=true;waste.push(c)}else{while(waste.length){var k=waste.pop();k.up=false;stock.push(k)}}sel=null;draw()};st.appendChild(a);
+ var w=document.getElementById('waste');w.innerHTML='';var wc=waste[waste.length-1];var b=el(wc,sel&&sel.from=='w'?' sel':'');b.onclick=function(){if(wc)pick({from:'w'})};w.appendChild(b);
+ for(var i=0;i<4;i++)(function(i){var f=document.getElementById('f'+i);f.innerHTML='';var top=found[i][found[i].length-1];var e=el(top);e.onclick=function(){drop({to:'f',i:i})};f.appendChild(e)})(i);
+ var t=document.getElementById('t');t.innerHTML='';tab.forEach(function(col,i){var cd=document.createElement('div');cd.className='col';cd.onclick=function(e){if(e.target===cd)drop({to:'t',i:i})};
+  if(!col.length){var e=el(null);e.onclick=function(){drop({to:'t',i:i})};cd.appendChild(e)}
+  col.forEach(function(c,j){var s=sel&&sel.from=='t'&&sel.i==i&&j>=sel.j;var e=el(c,(j?' st':'')+(c.up?' f':'')+(s?' sel':''));e.onclick=function(ev){ev.stopPropagation();if(sel){drop({to:'t',i:i})}else if(c.up)pick({from:'t',i:i,j:j})};cd.appendChild(e)});t.appendChild(cd)});
+ if(found.every(function(f){return f.length==13}))document.getElementById('msg').textContent='You won!'}
+function pick(s){sel=s;draw()}
+function cards(){if(sel.from=='w')return[waste[waste.length-1]];return tab[sel.i].slice(sel.j)}
+function drop(d){if(!sel){return}var cs=cards(),c=cs[0],okm=false;
+ if(d.to=='t'){var col=tab[d.i],top=col[col.length-1];okm=top?(top.up&&red(top)!=red(c)&&top.r==c.r+1):c.r==12}
+ else if(cs.length==1){var f=found[d.i],ft=f[f.length-1];okm=ft?(ft.s==c.s&&c.r==ft.r+1):c.r==0}
+ if(okm){if(sel.from=='w')waste.pop();else{tab[sel.i].splice(sel.j);var o=tab[sel.i];if(o.length)o[o.length-1].up=true}
+  if(d.to=='t')tab[d.i]=tab[d.i].concat(cs);else found[d.i].push(c)}
+ sel=null;draw()}
+document.getElementById('r').onclick=neu;neu();
+</script></body></html>

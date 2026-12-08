@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Sudoku</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1d2e;color:#fff;font-family:system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}button{font:inherit;padding:8px 16px;border:0;border-radius:8px;background:#099eda;color:#fff;cursor:pointer}#msg{min-height:24px;font-size:18px}
+#b{display:grid;grid-template-columns:repeat(9,38px);border:3px solid #099eda}.c{width:38px;height:38px;font-size:20px;padding:0;background:#102a43;border:1px solid #234;border-radius:0;color:#9ad}.c.g{color:#fff;font-weight:700}.c.s{background:#1d4f73}.c.x{color:#ff5a5f}.c:nth-child(3n){border-right:2px solid #099eda}.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #099eda}#p{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:380px}#p button{padding:8px 12px}</style></head><body>
+<div id="msg">Pick a square, then a number.</div><div id="b"></div><div id="p"></div><div><button id="n">New puzzle</button> <button id="ch">Check</button></div>
+<script>
+var sol,pz,cur,sel=-1,bd=document.getElementById('b'),m=document.getElementById('msg');
+function ok(g,i,v){var r=i/9|0,c=i%9;for(var k=0;k<9;k++){if(g[r*9+k]==v||g[k*9+c]==v)return false}var br=r-r%3,bc=c-c%3;for(var a=0;a<3;a++)for(var b=0;b<3;b++)if(g[(br+a)*9+bc+b]==v)return false;return true}
+function fill(g,i){if(i==81)return true;var o=[1,2,3,4,5,6,7,8,9].sort(function(){return Math.random()-.5});for(var k=0;k<9;k++){if(ok(g,i,o[k])){g[i]=o[k];if(fill(g,i+1))return true;g[i]=0}}return false}
+function neu(){sol=Array(81).fill(0);fill(sol,0);pz=sol.slice();var idx=[];for(var i=0;i<81;i++)idx.push(i);idx.sort(function(){return Math.random()-.5});for(i=0;i<46;i++)pz[idx[i]]=0;cur=pz.slice();sel=-1;m.textContent='Pick a square, then a number.';draw()}
+function draw(bad){bd.innerHTML='';cur.forEach(function(v,i){var b=document.createElement('button');b.className='c'+(pz[i]?' g':'')+(i==sel?' s':'')+(bad&&v&&v!=sol[i]?' x':'');b.textContent=v||'';b.onclick=function(){sel=i;draw()};bd.appendChild(b)})}
+var p=document.getElementById('p');for(var n=1;n<=9;n++)(function(n){var b=document.createElement('button');b.textContent=n;b.onclick=function(){put(n)};p.appendChild(b)})(n);
+var e=document.createElement('button');e.textContent='Erase';e.onclick=function(){put(0)};p.appendChild(e);
+function put(n){if(sel<0||pz[sel])return;cur[sel]=n;draw();if(cur.every(function(v,i){return v==sol[i]}))m.textContent='Solved! Great job!'}
+document.getElementById('n').onclick=neu;document.getElementById('ch').onclick=function(){draw(true);m.textContent=cur.every(function(v,i){return v==sol[i]})?'Solved! Great job!':'Red numbers are wrong.'};
+neu();
+</script></body></html>

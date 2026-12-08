@@ -12,3 +12,7 @@ These games are included under their open-source licenses. Each game folder keep
 | T-Rex Runner | https://github.com/wayou/t-rex-runner | BSD-3-Clause |
 
 Changes: Hextris had its advertising and analytics code removed. The Racer folder starts on its final version.
+
+## Games written for Nova Games
+
+Snake, Pong, Tic-Tac-Toe, Connect Four, Memory Match, Minesweeper, Sudoku, Solitaire and Chess were written from scratch for this site.

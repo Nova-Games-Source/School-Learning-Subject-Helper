@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Memory Match</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1d2e;color:#fff;font-family:system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}button{font:inherit;padding:8px 16px;border:0;border-radius:8px;background:#099eda;color:#fff;cursor:pointer}#msg{min-height:24px;font-size:18px}
+#b{display:grid;grid-template-columns:repeat(4,70px);gap:8px}.k{width:70px;height:70px;font-size:36px;background:#099eda;border:0;border-radius:10px;padding:0}.k.o{background:#102a43}.k.d{background:#1d6b4f}</style></head><body>
+<div id="msg">Moves: 0</div><div id="b"></div><button id="r">New game</button>
+<script>
+var E=['🍎','🐶','⚽','🚗','🌟','🎈','🍕','🐱'],cards,open_,mv,lock,bd=document.getElementById('b');
+function reset(){cards=E.concat(E).sort(function(){return Math.random()-.5}).map(function(e){return{e:e,s:0}});open_=[];mv=0;lock=false;draw()}
+function draw(){bd.innerHTML='';cards.forEach(function(k,i){var b=document.createElement('button');b.className='k'+(k.s==1?' o':k.s==2?' d':'');b.textContent=k.s?k.e:'?';b.onclick=function(){flip(i)};bd.appendChild(b)});
+ document.getElementById('msg').textContent=cards.every(function(k){return k.s==2})?'You won in '+mv+' moves!':'Moves: '+mv}
+function flip(i){if(lock||cards[i].s)return;cards[i].s=1;open_.push(i);draw();if(open_.length==2){mv++;var a=open_[0],b=open_[1];
+ if(cards[a].e==cards[b].e){cards[a].s=cards[b].s=2;open_=[];draw()}else{lock=true;setTimeout(function(){cards[a].s=cards[b].s=0;open_=[];lock=false;draw()},800)}}}
+document.getElementById('r').onclick=reset;reset();
+</script></body></html>
