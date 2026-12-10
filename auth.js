@@ -22,6 +22,31 @@
     function ready(f) { if (document.body) f(); else document.addEventListener('DOMContentLoaded', f); }
     function el(tag, css, txt) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
     function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
+    var actx = null, pingBase = null;
+    function unlockAudio() {
+      try {
+        if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+        if (actx && actx.state === 'suspended') actx.resume();
+      } catch (e) {}
+    }
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) { document.addEventListener(ev, unlockAudio, { passive: true }); });
+    function playPing() {
+      try {
+        unlockAudio(); if (!actx) return;
+        var t0 = actx.currentTime;
+        [[880, 0], [1320, 0.18], [880, 0.36]].forEach(function (n) {
+          var o = actx.createOscillator(), g = actx.createGain();
+          o.type = 'sine'; o.frequency.value = n[0]; o.connect(g); g.connect(actx.destination);
+          g.gain.setValueAtTime(0.0001, t0 + n[1]); g.gain.exponentialRampToValueAtTime(1, t0 + n[1] + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.3);
+          o.start(t0 + n[1]); o.stop(t0 + n[1] + 0.32);
+        });
+      } catch (e) {}
+    }
+    function handlePing(r) {
+      if (!r || typeof r.ping !== 'number') return;
+      if (pingBase === null) { pingBase = r.ping; return; }
+      if (r.ping > pingBase) { pingBase = r.ping; playPing(); }
+    }
     function rpc(fn, args) {
       var h = { 'Content-Type': 'application/json', apikey: KEY };
       if (KEY.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + KEY;
@@ -172,7 +197,12 @@
           r.users.forEach(function (x) {
             var row = el('div', 'border:1px solid #333;border-radius:8px;padding:10px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap');
             var left = el('div', 'min-width:200px');
-            left.appendChild(el('div', 'font-weight:bold;word-break:break-all', x.username + (x.admin ? '  (admin)' : '') + (x.exempt && !x.deleted ? '  (allowed during lockdown)' : '') + (x.deleted ? '  (deleted)' : '')));
+            var nm = el('div', 'font-weight:bold;word-break:break-all;display:flex;align-items:center;gap:8px');
+            var on = !!x.online && !x.deleted;
+            nm.appendChild(el('span', 'display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;background:' + (on ? '#2ee06a' : '#666') + (on ? ';box-shadow:0 0 6px #2ee06a' : '')));
+            nm.appendChild(el('span', '', x.username + (x.admin ? '  (admin)' : '') + (x.exempt && !x.deleted ? '  (allowed during lockdown)' : '') + (x.deleted ? '  (deleted)' : '')));
+            left.appendChild(nm);
+            left.appendChild(el('div', 'color:' + (on ? '#2ee06a' : '#aaa'), on ? 'online now' : (x.seen ? 'last online ' + fmt(x.seen) : 'not seen online yet')));
             left.appendChild(el('div', 'color:#aaa', 'signed in ' + x.count + ' time(s)'));
             left.appendChild(el('div', 'color:#aaa', 'created ' + fmt(x.created)));
             left.appendChild(el('div', 'color:#aaa', 'last sign-in ' + fmt(x.last)));
@@ -187,6 +217,15 @@
                 rpc('nova_admin_set_deleted', { p_token: token, p_user: x.username, p_deleted: !x.deleted }).then(load).catch(fail);
               };
               bw.appendChild(b);
+              if (!x.deleted) {
+                var pg = el('button', bst + '#8a4fff', 'Ping');
+                pg.onclick = function () {
+                  rpc('nova_admin_ping', { p_token: token, p_user: x.username }).then(function (r) {
+                    pg.textContent = r && r.ok ? 'Pinged!' : 'Failed'; setTimeout(function () { pg.textContent = 'Ping'; }, 1500);
+                  }).catch(fail);
+                };
+                bw.appendChild(pg);
+              }
               if (x.deleted) {
                 var pb = el('button', bst + '#7a0f14', 'Delete forever');
                 pb.onclick = function () {
@@ -215,7 +254,7 @@
     function recheck() {
       rpc('nova_check', { p_token: token }).then(function (r) {
         if (!r || !r.ok) { ss(MSG, MSGS[r && r.error] || ''); ss(TOK, null); location.reload(); }
-        else if (r.admin) { locked = !!r.locked; syncLock(); }
+        else { handlePing(r); if (r.admin) { locked = !!r.locked; syncLock(); } }
       }).catch(function () {});
     }
     token = ss(TOK);
@@ -223,6 +262,7 @@
     // Signed-in visitors see the page right away; the server check runs in the background (faster game loading).
     rpc('nova_check', { p_token: token }).then(function (r) {
       if (r && r.ok) {
+        handlePing(r);
         window.novaAuth = {
           user: r.user, admin: !!r.admin,
           call: function (fn, args) { args = args || {}; args.p_token = token; return rpc(fn, args); },
