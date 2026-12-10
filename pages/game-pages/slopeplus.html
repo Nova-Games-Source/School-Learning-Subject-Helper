@@ -83,12 +83,28 @@
 function goFullscreen() {
   var el = document.getElementById('gameEmbed');
   if (!el) return;
+  var d = document;
+  if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+  if (document.body.classList.contains('nova-pseudo-full')) { novaExitFull(); return; }
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  var root = d.documentElement, reqR = root.requestFullscreen || root.webkitRequestFullscreen;
+  function fallback() { novaPseudoFull(); }
   try {
-    if (el.requestFullscreen) { el.requestFullscreen(); }
-    else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
-    else if (el.msRequestFullscreen) { el.msRequestFullscreen(); }
-  } catch (e) { alert('Fullscreen blocked by browser.'); }
+    var r = req ? req.call(el) : (reqR ? reqR.call(root) : null);
+    if (r && r.catch) r.catch(function () { try { var r2 = reqR && reqR.call(root); if (r2 && r2.catch) r2.catch(fallback); else if (!reqR) fallback(); } catch (e) { fallback(); } });
+    else if (!req && !reqR) fallback();
+  } catch (e) { fallback(); }
 }
+function novaPseudoFull() {
+  if (!document.getElementById('nova-pf-css')) {
+    var st = document.createElement('style'); st.id = 'nova-pf-css';
+    st.textContent = '.nova-pseudo-full .taskbar{display:none!important}.nova-pseudo-full #gameEmbed{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:2147480000;background:#000}#nova-pf-exit{display:none}.nova-pseudo-full #nova-pf-exit{display:block;position:fixed;left:8px;top:8px;z-index:2147481000;padding:8px 14px;border:0;border-radius:8px;background:rgba(0,0,0,.7);color:#fff;font:15px system-ui,sans-serif}';
+    document.head.appendChild(st);
+    var b = document.createElement('button'); b.id = 'nova-pf-exit'; b.type = 'button'; b.textContent = 'Exit fullscreen'; b.onclick = novaExitFull; document.body.appendChild(b);
+  }
+  document.body.classList.add('nova-pseudo-full');
+}
+function novaExitFull() { document.body.classList.remove('nova-pseudo-full'); }
 </script>
 <script>
           // dotgui-panic: global panic key, guards typing
@@ -112,5 +128,5 @@ function goFullscreen() {
           });
         </script>
 </body>
-<script src="../../auth.js?v=16"></script><script src="../../cloak.js"></script>
+<script src="../../auth.js?v=17"></script><script src="../../cloak.js"></script>
 </html>

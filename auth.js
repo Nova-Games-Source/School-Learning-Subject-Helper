@@ -1,3 +1,73 @@
+// ---- Nova volume: site volume slider + mute (cannot change the iPad's own volume) ----
+(function () {
+  if (window.novaVol) return;
+  var KEYV = 'novaVolume', st = { v: 1, m: false };
+  try { var o = JSON.parse(localStorage.getItem(KEYV) || 'null'); if (o && typeof o.v === 'number') { st.v = Math.min(1, Math.max(0, o.v)); st.m = !!o.m; } } catch (e) {}
+  var masters = [], wins = [];
+  function level() { return st.m ? 0 : st.v; }
+  function save() { try { localStorage.setItem(KEYV, JSON.stringify(st)); } catch (e) {} }
+  function apply() {
+    masters.forEach(function (g) { try { g.gain.value = level(); } catch (e) {} });
+    wins.forEach(function (w) { try { w.document.querySelectorAll('audio,video').forEach(function (m) { fix(m); }); } catch (e) {} });
+  }
+  function fix(m) { try { var u = m.__novaUser == null ? m.volume : m.__novaUser; m.__novaUser = u; m.__novaSet = true; m.volume = u * level(); m.__novaSet = false; } catch (e) {} }
+  function hook(w) {
+    try {
+      if (!w || w.__novaHooked) return; w.__novaHooked = true; wins.push(w);
+      if (w === window && !window.__novaRawAC) window.__novaRawAC = w.AudioContext || w.webkitAudioContext;
+      ['AudioContext', 'webkitAudioContext'].forEach(function (n) {
+        var AC = w[n]; if (!AC) return;
+        var W = function () {
+          var c = new (Function.prototype.bind.apply(AC, [null].concat([].slice.call(arguments))))();
+          try { var real = c.destination, g = c.createGain(); g.gain.value = level(); g.connect(real); masters.push(g);
+            Object.defineProperty(c, 'destination', { get: function () { return g; }, configurable: true }); } catch (e) {}
+          return c;
+        };
+        W.prototype = AC.prototype; try { w[n] = W; } catch (e) {}
+      });
+      var HM = w.HTMLMediaElement && w.HTMLMediaElement.prototype;
+      if (HM) {
+        var d = Object.getOwnPropertyDescriptor(HM, 'volume');
+        if (d && d.set) Object.defineProperty(HM, 'volume', {
+          configurable: true,
+          get: function () { return this.__novaUser == null ? d.get.call(this) : this.__novaUser; },
+          set: function (x) { if (this.__novaSet) { d.set.call(this, x); return; } this.__novaUser = x; d.set.call(this, x * level()); }
+        });
+        var pl = HM.play; HM.play = function () { fix(this); return pl.apply(this, arguments); };
+      }
+      w.document.addEventListener('play', function (e) { if (e.target && e.target.tagName) fix(e.target); }, true);
+    } catch (e) {}
+  }
+  window.novaVol = { hook: hook, level: level, set: function (v, m) { if (v != null) st.v = v; if (m != null) st.m = m; save(); apply(); }, state: st };
+  hook(window);
+  function ui() {
+    if (document.getElementById('nova-vol')) return;
+    var box = document.createElement('div'); box.id = 'nova-vol';
+    box.style.cssText = 'position:fixed;top:8px;right:8px;z-index:2147482000;font:14px system-ui,sans-serif;text-align:right';
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Volume');
+    b.style.cssText = 'width:38px;height:38px;border-radius:50%;border:1px solid #555;background:rgba(0,0,0,.65);color:#fff;font-size:18px;cursor:pointer;padding:0';
+    var p = document.createElement('div'); p.style.cssText = 'display:none;margin-top:6px;padding:12px;border-radius:10px;border:1px solid #555;background:rgba(0,0,0,.88);color:#fff;width:190px;text-align:left';
+    var lab = document.createElement('div'); lab.style.cssText = 'margin-bottom:6px';
+    var r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 100; r.style.cssText = 'width:100%;margin:0 0 10px';
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px';
+    function mk(t) { var x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.style.cssText = 'flex:1;padding:8px 4px;border:0;border-radius:6px;color:#fff;cursor:pointer;font-size:14px'; return x; }
+    var mute = mk('Mute'), un = mk('Unmute');
+    row.appendChild(mute); row.appendChild(un);
+    p.appendChild(lab); p.appendChild(r); p.appendChild(row);
+    var note = document.createElement('div'); note.style.cssText = 'margin-top:8px;font-size:11px;color:#aaa;line-height:1.3'; note.textContent = 'This controls the website sound. Your iPad volume buttons still set the overall volume.'; p.appendChild(note);
+    function sync() {
+      var pc = Math.round(st.v * 100); r.value = pc; lab.textContent = st.m ? 'Volume: muted' : 'Volume: ' + pc + '%';
+      b.textContent = st.m || st.v === 0 ? '\uD83D\uDD07' : st.v < 0.5 ? '\uD83D\uDD09' : '\uD83D\uDD0A';
+      mute.style.background = st.m ? '#555' : '#c33'; un.style.background = st.m ? '#2a8a4a' : '#555';
+    }
+    b.onclick = function () { p.style.display = p.style.display === 'none' ? 'block' : 'none'; };
+    r.oninput = function () { var v = r.value / 100; window.novaVol.set(v, v > 0 ? false : st.m); sync(); };
+    mute.onclick = function () { window.novaVol.set(null, true); sync(); };
+    un.onclick = function () { window.novaVol.set(st.v === 0 ? 0.5 : null, false); sync(); };
+    box.appendChild(b); box.appendChild(p); document.body.appendChild(box); sync();
+  }
+  if (document.body) ui(); else document.addEventListener('DOMContentLoaded', ui);
+})();
 // Sign-in gate: Google (when CLIENT_ID is set) or username + password.
 (function () {
   var CLIENT_ID = ''; // <-- paste your Google OAuth Web Client ID here to add the Google button
@@ -25,7 +95,7 @@
     var actx = null, pingBase = null;
     function unlockAudio() {
       try {
-        if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+        if (!actx) { var AC = window.__novaRawAC || window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
         if (actx && actx.state === 'suspended') actx.resume();
       } catch (e) {}
     }
@@ -33,13 +103,15 @@
     function playPing() {
       try {
         unlockAudio(); if (!actx) return;
-        var t0 = actx.currentTime;
-        [[880, 0], [1320, 0.18], [880, 0.36]].forEach(function (n) {
-          var o = actx.createOscillator(), g = actx.createGain();
-          o.type = 'sine'; o.frequency.value = n[0]; o.connect(g); g.connect(actx.destination);
-          g.gain.setValueAtTime(0.0001, t0 + n[1]); g.gain.exponentialRampToValueAtTime(1, t0 + n[1] + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.3);
-          o.start(t0 + n[1]); o.stop(t0 + n[1] + 0.32);
-        });
+        var t0 = actx.currentTime, i;
+        for (i = 0; i < 6; i++) {
+          [[988, 0], [1319, 0.14]].forEach(function (n) {
+            var o = actx.createOscillator(), g = actx.createGain(), st = t0 + i * 0.5 + n[1];
+            o.type = 'square'; o.frequency.value = n[0]; o.connect(g); g.connect(actx.destination);
+            g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(1, st + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.22);
+            o.start(st); o.stop(st + 0.24);
+          });
+        }
       } catch (e) {}
     }
     function handlePing(r) {
