@@ -1,3 +1,4 @@
+window.__novaSelf = (document.currentScript && document.currentScript.src) || '';
 // ---- Nova volume: site volume slider + mute (cannot change the iPad's own volume) ----
 (function () {
   if (window.novaVol) return;
@@ -133,6 +134,154 @@
       });
     }
 
+    // ---------- features: banner, hidden games, messages, play counts, admin tools ----------
+    var BASE = (window.__novaSelf || location.href).replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+    var gamesP = null;
+    function games() {
+      if (gamesP) return gamesP;
+      gamesP = fetch(BASE + 'select.html').then(function (r) { return r.text(); }).then(function (t) {
+        var d = new DOMParser().parseFromString(t, 'text/html'), list = [], titles = {};
+        var bs = d.querySelectorAll('#game-buttons > .button');
+        Array.prototype.forEach.call(bs, function (b) { titles[b.getAttribute('data-title') || ''] = 1; });
+        Array.prototype.forEach.call(bs, function (b) {
+          var m = (b.getAttribute('onclick') || '').match(/game-pages\/([^.']+)\.html/); if (!m) return;
+          var im = b.querySelector('img'), dt = b.getAttribute('data-title') || m[1], al = im ? (im.getAttribute('alt') || '') : '';
+          list.push({ slug: m[1], title: (al && al !== dt && !titles[al]) ? al : dt, img: im ? BASE + im.getAttribute('src') : '', page: BASE + 'pages/game-pages/' + m[1] + '.html' });
+        });
+        return list;
+      }).catch(function () { gamesP = null; return []; });
+      return gamesP;
+    }
+    function slugHere() { var m = location.pathname.match(/\/game-pages\/([^\/.]+)\.html$/); return m ? m[1] : null; }
+    var bannerBar = null, msgBase = null, played = false;
+    function applyBanner(text) {
+      var seenKey = 'novaBannerX';
+      if (!text || ss(seenKey) === text) { if (bannerBar) { bannerBar.remove(); bannerBar = null; } return; }
+      if (bannerBar && bannerBar.__t === text) return;
+      if (bannerBar) bannerBar.remove();
+      bannerBar = el('div', 'position:fixed;top:0;left:0;right:0;z-index:2147481500;background:#ffd23f;color:#111;font:15px system-ui,sans-serif;padding:8px 52px 8px 12px;text-align:center;box-shadow:0 2px 8px #0006');
+      bannerBar.__t = text; bannerBar.appendChild(el('span', '', text));
+      var x = el('button', 'position:absolute;right:8px;top:4px;border:0;background:transparent;font-size:22px;cursor:pointer;color:#111', '×'); x.setAttribute('aria-label', 'Close');
+      x.onclick = function () { ss(seenKey, text); bannerBar.remove(); bannerBar = null; };
+      bannerBar.appendChild(x); ready(function () { document.body.appendChild(bannerBar); });
+    }
+    function showMsg(text) {
+      ready(function () {
+        var o = el('div', 'position:fixed;inset:0;z-index:2147483200;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px');
+        var b = el('div', 'background:#fff;color:#111;border-radius:14px;padding:18px;width:min(380px,100%);font:16px system-ui,sans-serif');
+        b.appendChild(el('div', 'font-weight:700;font-size:18px;margin-bottom:8px', 'Message from the admin'));
+        b.appendChild(el('div', 'margin-bottom:14px;word-break:break-word', text));
+        var ok = el('button', 'padding:10px 18px;border:0;border-radius:8px;background:#063a5c;color:#fff;font-size:16px;cursor:pointer', 'OK'); ok.onclick = function () { o.remove(); };
+        b.appendChild(ok); o.appendChild(b); document.body.appendChild(o);
+      });
+    }
+    function applyState(r, first) {
+      if (!r || !r.ok) return;
+      applyBanner(r.banner || '');
+      var hid = (r.hidden || '').split(',').filter(Boolean);
+      if (window.novaAuth) { window.novaAuth.hidden = hid; window.novaAuth.banner = r.banner || ''; }
+      try { document.dispatchEvent(new Event('novastate')); } catch (e) {}
+      var slug = slugHere();
+      if (slug && hid.indexOf(slug) >= 0 && !r.admin) { location.replace(BASE + 'select.html'); return; }
+      if (slug && first && !document.getElementById('nova-report')) ready(function () {
+        var tb = document.querySelector('.taskbar'); if (!tb) return;
+        var rb = document.createElement('button'); rb.id = 'nova-report'; rb.type = 'button'; rb.textContent = 'Report problem';
+        rb.onclick = function () {
+          if (!confirm('Tell the admin that "' + document.title + '" is broken?')) return;
+          rpc('nova_request_game', { p_token: token, p_text: '[Broken game] ' + document.title + ' (' + slug + ')' }).then(function (x) {
+            alert(x && x.ok ? 'Thanks! The admin was told.' : x && x.error === 'limit' ? 'You have sent a lot of messages today. Try again tomorrow.' : 'Could not send that.');
+          }).catch(function () { alert('Could not reach the server.'); });
+        };
+        tb.appendChild(rb);
+      });
+      if (slug && first && !played) { played = true; rpc('nova_play', { p_token: token, p_slug: slug }).catch(function () {}); }
+      if (typeof r.msg_at === 'number' && r.msg_at > 0) {
+        var seen = 0; try { seen = +localStorage.getItem('novaMsgSeen_' + r.user) || 0; } catch (e) {}
+        if (msgBase === null) { msgBase = true; if (!seen) { try { localStorage.setItem('novaMsgSeen_' + r.user, String(r.msg_at)); } catch (e) {} seen = r.msg_at; } }
+        if (r.msg_at > seen && r.msg) { try { localStorage.setItem('novaMsgSeen_' + r.user, String(r.msg_at)); } catch (e) {} showMsg(r.msg); }
+      }
+    }
+    function overlay(title, wide) {
+      var v = el('div', 'position:fixed;inset:0;z-index:2147483001;background:#000;color:#fff;font:14px sans-serif;overflow:auto;padding:16px');
+      var top = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px');
+      var close = el('button', 'padding:8px 14px;border-radius:6px;border:0;background:#555;color:#fff;cursor:pointer', 'Close');
+      close.onclick = function () { v.remove(); };
+      top.appendChild(el('h2', 'margin:0', title)); top.appendChild(close);
+      var info = el('p', 'color:#aaa;margin:0 0 10px', 'Loading...'), body = el('div');
+      v.appendChild(top); v.appendChild(info); v.appendChild(body); document.body.appendChild(v);
+      return { info: info, body: body, close: close };
+    }
+    function btn(t, bg, f) { var b = el('button', 'padding:8px 14px;border-radius:6px;border:0;color:#fff;cursor:pointer;background:' + bg, t); b.onclick = f; return b; }
+    function fail() { alert('Could not reach the server.'); }
+    function openBanner() {
+      var o = overlay('Announcement banner'); o.info.textContent = 'This message shows at the top of every page for everyone until you clear it.';
+      var ta = el('textarea', 'width:100%;height:90px;padding:10px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;font:16px sans-serif'); ta.maxLength = 300;
+      rpc('nova_check', { p_token: token }).then(function (r) { if (r && r.ok) ta.value = r.banner || ''; });
+      var bar = el('div', 'display:flex;gap:8px;margin-top:10px');
+      bar.appendChild(btn('Save banner', '#2a9d4a', function () { rpc('nova_admin_set_banner', { p_token: token, p_text: ta.value }).then(function (r) { o.info.textContent = r && r.ok ? 'Saved. People will see it within about 15 seconds.' : 'Could not save.'; }).catch(fail); }));
+      bar.appendChild(btn('Clear banner', '#c33', function () { ta.value = ''; rpc('nova_admin_set_banner', { p_token: token, p_text: '' }).then(function (r) { o.info.textContent = r && r.ok ? 'Banner cleared.' : 'Could not clear.'; }).catch(fail); }));
+      o.body.appendChild(ta); o.body.appendChild(bar);
+    }
+    function openHidden() {
+      var o = overlay('Hide / show games');
+      Promise.all([games(), rpc('nova_check', { p_token: token })]).then(function (a) {
+        var list = a[0], hid = ((a[1] && a[1].hidden) || '').split(',').filter(Boolean);
+        o.info.textContent = 'Hidden games disappear for everyone except you. ' + hid.length + ' hidden right now.';
+        var q = el('input', 'width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;font-size:16px'); q.placeholder = 'Search games...'; o.body.appendChild(q);
+        var box = el('div'); o.body.appendChild(box);
+        function draw() {
+          box.textContent = ''; var f = q.value.toLowerCase();
+          list.filter(function (g) { return g.title.toLowerCase().indexOf(f) >= 0; }).sort(function (x, y) { return x.title.localeCompare(y.title); }).forEach(function (g) {
+            var h = hid.indexOf(g.slug) >= 0, row = el('div', 'display:flex;justify-content:space-between;align-items:center;border:1px solid #333;border-radius:8px;padding:8px 10px;margin:6px 0;gap:8px');
+            row.appendChild(el('span', h ? 'color:#888;text-decoration:line-through' : '', g.title + (h ? '  (hidden)' : '')));
+            row.appendChild(btn(h ? 'Show' : 'Hide', h ? '#2a9d4a' : '#c33', function () {
+              rpc('nova_admin_set_hidden', { p_token: token, p_slug: g.slug, p_hidden: !h }).then(function (r) { if (r && r.ok) { hid = r.hidden.split(',').filter(Boolean); if (window.novaAuth) window.novaAuth.hidden = hid; try { document.dispatchEvent(new Event('novastate')); } catch (e) {} draw(); } else alert('Could not change that game.'); }).catch(fail);
+            }));
+            box.appendChild(row);
+          });
+        }
+        q.oninput = draw; draw();
+      }).catch(function () { o.info.textContent = 'Could not load.'; });
+    }
+    function openHistory() {
+      var o = overlay('Sign-in history');
+      rpc('nova_admin_history', { p_token: token, p_limit: 200 }).then(function (r) {
+        if (!r || !r.ok) { o.info.textContent = 'Could not load.'; return; }
+        o.info.textContent = 'Latest ' + r.rows.length + ' sign-ins (kept for 90 days).';
+        r.rows.forEach(function (x) { o.body.appendChild(el('div', 'border-bottom:1px solid #222;padding:6px 0', x.username + '   -   ' + (x.kind === 'signup' ? 'created account' : 'signed in') + '   -   ' + fmt(x.at))); });
+      }).catch(function () { o.info.textContent = 'Could not reach the server.'; });
+      rpc('nova_admin_users', { p_token: token }).then(function (r) {
+        if (!r || !r.ok) return; var cut = Date.now() - 14 * 864e5;
+        var idle = r.users.filter(function (u) { return !u.admin && !u.deleted && (!u.seen && !u.last || Math.max(u.seen ? +new Date(u.seen) : 0, u.last ? +new Date(u.last) : 0) < cut); });
+        if (idle.length) { var b = el('div', 'margin:0 0 12px;padding:10px;border:1px solid #6b5300;border-radius:8px;color:#ffd23f'); b.textContent = 'Inactive for 14+ days: ' + idle.map(function (u) { return u.username; }).join(', '); o.body.insertBefore(b, o.body.firstChild); }
+      });
+    }
+    function openRequests() {
+      var o = overlay('Game requests');
+      function load() {
+        rpc('nova_admin_requests', { p_token: token }).then(function (r) {
+          if (!r || !r.ok) { o.info.textContent = 'Could not load.'; return; }
+          o.info.textContent = r.rows.length + ' request' + (r.rows.length === 1 ? '' : 's'); o.body.textContent = '';
+          r.rows.forEach(function (x) {
+            var row = el('div', 'border:1px solid #333;border-radius:8px;padding:10px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap');
+            var l = el('div', 'min-width:200px;word-break:break-word'); l.appendChild(el('div', 'font-weight:bold', x.text)); l.appendChild(el('div', 'color:#aaa', x.username + ' - ' + fmt(x.at)));
+            row.appendChild(l); row.appendChild(btn('Done / remove', '#555', function () { rpc('nova_admin_clear_request', { p_token: token, p_id: x.id }).then(load).catch(fail); }));
+            o.body.appendChild(row);
+          });
+        }).catch(function () { o.info.textContent = 'Could not reach the server.'; });
+      }
+      load();
+    }
+    function openPopular() {
+      var o = overlay('Popular games');
+      Promise.all([games(), rpc('nova_popular', { p_token: token, p_limit: 30 })]).then(function (a) {
+        var names = {}; a[0].forEach(function (g) { names[g.slug] = g.title; });
+        var r = a[1]; if (!r || !r.ok) { o.info.textContent = 'Could not load.'; return; }
+        o.info.textContent = r.rows.length ? 'Each player counts once per game every 10 minutes.' : 'No plays counted yet.';
+        r.rows.forEach(function (x, i) { o.body.appendChild(el('div', 'border-bottom:1px solid #222;padding:6px 0', (i + 1) + '.  ' + (names[x.slug] || x.slug) + '   -   ' + x.plays + ' play' + (x.plays === 1 ? '' : 's'))); });
+      }).catch(function () { o.info.textContent = 'Could not reach the server.'; });
+    }
+
     function gate(note) {
       ready(function () {
         var mode = 'in';
@@ -197,9 +346,11 @@
       adminBtn = el('button', 'position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:8px 14px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;font:14px sans-serif;cursor:pointer;opacity:.85', 'Admin');
       adminPanel = el('div', 'display:none;position:fixed;left:12px;bottom:56px;z-index:2147483000;width:260px;max-width:calc(100vw - 24px);padding:14px;border-radius:10px;border:1px solid #444;background:#111;color:#fff;font:14px sans-serif');
       var users = el('button', bs, 'Users & sign-ins'), ads = el('button', bs, 'Ad requests'); lockBtn = el('button', bs, ''); var out = el('button', bs + ';background:#555', 'Sign out');
+      var ban = el('button', bs, 'Announcement banner'), hid = el('button', bs, 'Hide / show games'), his = el('button', bs, 'Sign-in history'), req = el('button', bs, 'Game requests'), pop = el('button', bs, 'Popular games');
+      adminPanel.style.maxHeight = 'calc(100vh - 80px)'; adminPanel.style.overflowY = 'auto';
       adminPanel.appendChild(el('div', 'font-weight:bold;margin-bottom:6px', 'Admin panel'));
-      [users, ads, lockBtn, out].forEach(function (b) { adminPanel.appendChild(b); });
-      ads.onclick = openAds;
+      [users, his, ads, req, ban, hid, pop, lockBtn, out].forEach(function (b) { adminPanel.appendChild(b); });
+      ads.onclick = openAds; ban.onclick = openBanner; hid.onclick = openHidden; his.onclick = openHistory; req.onclick = openRequests; pop.onclick = openPopular;
       syncLock();
       adminBtn.onclick = function () { adminPanel.style.display = adminPanel.style.display === 'none' ? 'block' : 'none'; };
       users.onclick = openUsers;
@@ -290,6 +441,12 @@
               };
               bw.appendChild(b);
               if (!x.deleted) {
+                var mg = el('button', bst + '#0f7b8a', 'Message');
+                mg.onclick = function () {
+                  var t = prompt('Message to ' + x.username + ' (up to 200 letters). It pops up on their screen:'); if (!t || !t.trim()) return;
+                  rpc('nova_admin_send', { p_token: token, p_user: x.username, p_text: t }).then(function (r) { mg.textContent = r && r.ok ? 'Sent!' : 'Failed'; setTimeout(function () { mg.textContent = 'Message'; }, 1500); }).catch(fail);
+                };
+                bw.appendChild(mg);
                 var pg = el('button', bst + '#8a4fff', 'Ping');
                 pg.onclick = function () {
                   rpc('nova_admin_ping', { p_token: token, p_user: x.username }).then(function (r) {
@@ -326,7 +483,7 @@
     function recheck() {
       rpc('nova_check', { p_token: token }).then(function (r) {
         if (!r || !r.ok) { ss(MSG, MSGS[r && r.error] || ''); ss(TOK, null); location.reload(); }
-        else { handlePing(r); if (r.admin) { locked = !!r.locked; syncLock(); } }
+        else { handlePing(r); applyState(r, false); if (r.admin) { locked = !!r.locked; syncLock(); } }
       }).catch(function () {});
     }
     token = ss(TOK);
@@ -349,6 +506,8 @@
             }).catch(function () { alert('Could not reach the server.'); });
           }
         };
+        window.novaAuth.games = games; window.novaAuth.hidden = [];
+        applyState(r, true);
         root.style.visibility = 'visible';
         if (r.admin) { locked = !!r.locked; ready(adminUI); }
         setInterval(recheck, 15000);

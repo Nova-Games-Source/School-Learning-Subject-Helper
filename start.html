@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+  <head><meta name="robots" content="noindex,nofollow">
     <title>Nova Games</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -32,6 +32,16 @@
       </button>
     </nav>
   <style>
+    body{background:#050816 !important}
+    .site-logo-text{color:#fff !important}
+    .row-title{color:#fff;font:700 18px Outfit,system-ui,sans-serif;margin:0 0 8px;text-align:left}
+    .grow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+    .gtile{flex:none;width:96px;text-align:center;cursor:pointer;color:#fff;font:13px system-ui,sans-serif}
+    .gtile img{width:96px;height:96px;object-fit:cover;border-radius:14px;display:block;margin-bottom:4px;background:#111;box-shadow:0 2px 10px #0008}
+    .gtile span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #rows{width:min(760px,94vw);display:flex;flex-direction:column;gap:6px}
+  </style>
+  <style>
     .ticker-track { animation: ticker-scroll 60s linear infinite; }
     .ticker:hover .ticker-track { animation-play-state: running; }
     #homestuff { display:flex; flex-direction:column; align-items:center; gap:20px; text-align:center; min-height:60vh; justify-content:center; }
@@ -41,8 +51,10 @@
     #searchform input { flex:1; padding:12px 16px; font-size:16px; border-radius:999px; border:2px solid #063a5c; outline:none; }
     #searchform button { padding:12px 20px; font-size:16px; border-radius:999px; border:0; background:#063a5c; color:#fff; cursor:pointer; }
   </style>
-  <div id="main">
+  <canvas id="stars" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas>
+  <div id="main" style="position:relative;z-index:1">
     <main id="homestuff">
+      <h1 id="welcome" style="margin:0;font-family:Outfit,system-ui,sans-serif;color:#fff;font-size:clamp(26px,5vw,40px);text-shadow:0 2px 12px #000a">Welcome back</h1>
       <img class="site-logo-img" src="media/full.png" width="250px" alt="Nova logo">
       <div class="site-logo-text">Nova Games</div>
       <form id="searchform" action="https://duckduckgo.com/" method="get" target="_blank" rel="noopener">
@@ -55,6 +67,7 @@
         <div id="anstext"></div>
         <div id="anslinks" style="margin-top:10px;font-size:14px"></div>
       </div>
+      <div id="rows"></div>
     </main>
   </div>
   <script>
@@ -163,7 +176,36 @@
   var tries=0,iv=setInterval(function(){tries++;if(window.novaAuth&&window.novaAuth.call){clearInterval(iv);window.novaAuth.call('nova_ads').then(startAds).catch(function(){})}else if(tries>80)clearInterval(iv)},250);
 })();
 </script>
+<script>
+(function(){
+  // animated stars
+  var c=document.getElementById('stars'),x=c.getContext('2d'),S=[],W,H,reduce=false;
+  try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  function size(){var d=Math.min(window.devicePixelRatio||1,2);W=c.width=innerWidth*d;H=c.height=innerHeight*d;S=[];var n=Math.round(innerWidth*innerHeight/6000);for(var i=0;i<n;i++)S.push({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.4+.3)*d,p:Math.random()*6.28,s:Math.random()*.02+.005,v:(Math.random()*.15+.03)*d})}
+  function frame(){x.clearRect(0,0,W,H);for(var i=0;i<S.length;i++){var t=S[i];t.p+=t.s;t.y-=reduce?0:t.v;if(t.y<0){t.y=H;t.x=Math.random()*W}x.globalAlpha=.35+.65*Math.abs(Math.sin(t.p));x.fillStyle='#cfe8ff';x.beginPath();x.arc(t.x,t.y,t.r,0,6.283);x.fill()}x.globalAlpha=1;if(!document.hidden)requestAnimationFrame(frame)}
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)requestAnimationFrame(frame)});
+  addEventListener('resize',size);size();frame();
+  // welcome + game rows
+  function tile(g,sub){var d=document.createElement('div');d.className='gtile';var im=document.createElement('img');im.src=g.img;im.alt=g.title;im.loading='lazy';var n=document.createElement('span');n.textContent=g.title;d.appendChild(im);d.appendChild(n);d.onclick=function(){location.href=g.page};return d}
+  function row(title,list){if(!list.length)return;var r=document.getElementById('rows'),t=document.createElement('div');t.className='row-title';t.textContent=title;var g=document.createElement('div');g.className='grow';list.forEach(function(l){g.appendChild(tile(l))});r.appendChild(t);r.appendChild(g)}
+  var tries=0,iv=setInterval(function(){tries++;if(window.novaAuth&&window.novaAuth.games){clearInterval(iv);go()}else if(tries>80)clearInterval(iv)},250);
+  function go(){
+    var w=document.getElementById('welcome');w.textContent='Welcome back, '+window.novaAuth.user;
+    window.novaAuth.games().then(function(all){
+      var by={};all.forEach(function(g){by[g.slug]=g});
+      var rec=[];try{rec=JSON.parse(localStorage.getItem('dotgui_recent')||'[]')}catch(e){}
+      var rl=[];rec.forEach(function(r){var m=(r.page||'').match(/game-pages\/([^.\/]+)\.html/);if(m&&by[m[1]]&&rl.indexOf(by[m[1]])<0)rl.push(by[m[1]])});
+      window.novaAuth.call('nova_popular',{p_limit:8}).then(function(p){
+        var hid=window.novaAuth.hidden||[],pl=[];
+        if(p&&p.ok)p.rows.forEach(function(x){if(by[x.slug]&&(hid.indexOf(x.slug)<0||window.novaAuth.admin))pl.push(by[x.slug])});
+        document.getElementById('rows').textContent='';
+        row('Popular games',pl);row('Recently played',rl.filter(function(g){return hid.indexOf(g.slug)<0||window.novaAuth.admin}).slice(0,8));
+      }).catch(function(){row('Recently played',rl.slice(0,8))});
+    });
+  }
+})();
+</script>
 </body>
-  <script src="auth.js?v=17"></script><script src="cloak.js"></script>
+  <script src="auth.js?v=18"></script><script src="cloak.js"></script>
   <!-- Based on DotGUI by DotLYHiyou, licensed under the Apache License 2.0. See the LICENSE file. -->
 </html>

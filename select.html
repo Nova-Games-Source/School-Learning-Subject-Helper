@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+  <head><meta name="robots" content="noindex,nofollow">
     <title>Games | Nova Games</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -42,6 +42,8 @@
             oninput="filterGames()"
           />
         </div>
+        <div id="cat-chips" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px auto;max-width:900px"></div>
+        <div style="text-align:center;margin-bottom:8px"><button type="button" id="req-game-btn" style="padding:8px 16px;border-radius:999px;border:2px solid #099eda;background:transparent;color:#099eda;cursor:pointer;font-size:15px">Request a game</button></div>
         <div id="no-results-message" style="display:none; text-align:center; font-family: Ubuntu, sans-serif; color: #099eda; font-size: 1.2em; margin-top: 30px; background: rgba(0,0,0,0.7); border-radius: 12px; padding: 18px 24px; box-shadow: 0 2px 16px #00ffff33;">
           No results found.
         </div>
@@ -460,7 +462,7 @@
           });
         </script>
 </body>
-  <script src="auth.js?v=17"></script><script src="cloak.js"></script>
+  <script src="auth.js?v=18"></script><script src="cloak.js"></script>
   <script>
 
     var DG_TITLES = {};
@@ -564,24 +566,49 @@
       if (m) window.location.href = m[0];
     }
 
-    // Game button filter
+    // Game button filter (search + category + hidden games)
+    var NOVA_CATS = {"2048":"Puzzle","blockblast":"Puzzle","chess":"Puzzle","connect4":"Puzzle","fallingblocks":"Puzzle","hextris":"Puzzle","memory":"Puzzle","minesweeper":"Puzzle","solitaire":"Puzzle","sudoku":"Puzzle","tictactoe":"Puzzle","twitchtetris":"Puzzle","ctr":"Puzzle","ctrtr":"Puzzle","riddleschool":"Puzzle","thereisnogame":"Puzzle","nutsnbolts":"Puzzle","brickbreaker":"Puzzle","pong":"Arcade","snake":"Arcade","spacerocks":"Arcade","trexrunner":"Arcade","cookieclicker":"Arcade","csgoclicker":"Arcade","linerider":"Arcade","webglfluidsimulation":"Arcade","fruitninja":"Arcade","jet":"Arcade","crossyroads":"Arcade","subwaysurferswinterholiday":"Arcade","subwaysurfersmiami":"Arcade","angrybirds":"Arcade","icedodo":"Arcade","tinyfishing":"Arcade","ltf3":"Arcade","ngon":"Arcade","basebros":"Sports","basketbros":"Sports","basketrandom":"Sports","basketstars":"Sports","boxingrandom":"Sports","fifa11":"Sports","footbros":"Sports","retrobowl":"Sports","retrobowlcollege":"Sports","soccerrandom":"Sports","soccerskills":"Sports","volleyrandom":"Sports","drifthunters":"Racing","motox3m":"Racing","racer":"Racing","mariokart64":"Racing","slope":"Racing","slope2player":"Racing","slopeplus":"Racing","snowrider":"Racing","karl":"Racing","celeste":"Action","fancypantsadventure":"Action","geometrydash":"Action","geometrydashdemake":"Action","hollow":"Action","silksong":"Action","ovo":"Action","ovo2":"Action","redball":"Action","supermario64":"Action","supermariobros":"Action","sonicthehedgehog":"Action","metroidfusion":"Action","noobsteveparkour":"Action","vex":"Action","vex2":"Action","vex3":"Action","mariocombat":"Action","oneshot":"Action","gladdihoppers":"Action","1v1lol":"Shooter","awesome":"Shooter","codmw4":"Shooter","doom":"Shooter","funnyshooter2":"Shooter","getaway":"Shooter","rooftopsnipers":"Shooter","rooftopsnipers2":"Shooter","ultrakill":"Shooter","supersmashbros":"Shooter","theycomin":"Shooter","stickslasher":"Shooter","snowbattle":"Shooter","taiseiproject":"Shooter","hazard":"Shooter","fnaf":"Horror","fnaf2":"Horror","fnaf3":"Horror","fnaf4":"Horror","granny":"Horror","granny2":"Horror","baldibasics":"Horror","silentps1":"Horror","kinder":"Horror","kinder2":"Horror","kinder3":"Horror","omori":"RPG","deltarune":"RPG","badtimesimulator":"RPG","binding":"RPG","pokemonfirered":"RPG","pokemonleafgreen":"RPG","pokemonunbound":"RPG","pokemonstadium":"RPG","pokemonemerald":"RPG","pokemonemeraldrg":"RPG","pokemonruby":"RPG","ocarina":"RPG","yumenikki":"RPG","unfairundyne":"RPG","oblivioneve":"RPG","metal":"RPG","bitlife":"RPG","fnf":"RPG","agario":"Multiplayer","paperio":"Multiplayer","amongus":"Multiplayer","clash":"Multiplayer"};
+    var curCat = 'All';
+    function slugOfBtn(b) { var m = (b.getAttribute('onclick') || '').match(/game-pages\/([^.']+)\.html/); return m ? m[1] : ''; }
     function filterGames() {
       const input = document.getElementById('game-search').value.toLowerCase();
       const buttons = document.querySelectorAll('#game-buttons .button');
-      const isSearching = input.trim() !== '';
+      const isSearching = input.trim() !== '' || curCat !== 'All';
+      var hid = (window.novaAuth && window.novaAuth.hidden) || [], isAdmin = !!(window.novaAuth && window.novaAuth.admin), favs = [];
+      try { favs = JSON.parse(localStorage.getItem('dotgui_favs') || '[]'); } catch (e) {}
       let anyVisible = false;
       buttons.forEach(btn => {
-        const title = dgLabel(btn).toLowerCase();
-        if (title.includes(input)) {
-          btn.style.display = '';
-          anyVisible = true;
-        } else {
-          btn.style.display = 'none';
-        }
+        const title = dgLabel(btn).toLowerCase(), sl = slugOfBtn(btn);
+        var isHid = hid.indexOf(sl) >= 0;
+        var okCat = curCat === 'All' || (curCat === 'Favorites' ? favs.indexOf('pages/game-pages/' + sl + '.html') >= 0 : (NOVA_CATS[sl] || 'Other') === curCat);
+        if (title.includes(input) && okCat && (!isHid || isAdmin)) {
+          btn.style.display = ''; btn.style.opacity = isHid ? '.4' : ''; anyVisible = true;
+        } else { btn.style.display = 'none'; }
       });
       document.getElementById('no-results-message').style.display = anyVisible ? 'none' : 'block';
       document.getElementById('random-game').style.display = isSearching ? 'none' : '';
       document.getElementById('recent').style.display = isSearching ? 'none' : '';
     }
+    (function () {
+      var box = document.getElementById('cat-chips'), names = ['All', 'Favorites', 'Puzzle', 'Arcade', 'Action', 'Shooter', 'Racing', 'Sports', 'RPG', 'Horror', 'Multiplayer', 'Other'];
+      function draw() {
+        box.textContent = '';
+        names.forEach(function (n) {
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+          b.style.cssText = 'padding:6px 14px;border-radius:999px;border:1px solid #099eda;cursor:pointer;font-size:14px;' + (n === curCat ? 'background:#099eda;color:#fff' : 'background:transparent;color:#099eda');
+          b.onclick = function () { curCat = n; draw(); filterGames(); };
+          box.appendChild(b);
+        });
+      }
+      draw();
+      document.addEventListener('novastate', filterGames);
+      document.getElementById('req-game-btn').onclick = function () {
+        if (!window.novaAuth || !window.novaAuth.call) { alert('Please wait a moment and try again.'); return; }
+        var t = prompt('Which game do you want added? Type its name:'); if (!t || t.trim().length < 3) return;
+        window.novaAuth.call('nova_request_game', { p_text: t.trim() }).then(function (r) {
+          alert(r && r.ok ? 'Thanks! Your request was sent to the admin.' : r && r.error === 'limit' ? 'You have sent 5 requests today. Try again tomorrow.' : r && r.error === 'badtext' ? 'Please type 3 to 200 letters.' : 'Could not send that.');
+        }).catch(function () { alert('Could not reach the server.'); });
+      };
+    })();
   </script>
 </html>
