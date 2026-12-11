@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Chat | Nova Games</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<style>
+ body{background:#050816 !important}
+ .wrap{max-width:820px;margin:16px auto;padding:0 14px 40px;color:#fff;font-family:system-ui,sans-serif}
+ .wrap h1{font-family:Outfit,system-ui,sans-serif;margin:0 0 6px}
+ .card{background:#0e1630;border:1px solid #1f2b52;border-radius:14px;padding:14px 16px;margin:12px 0}
+ .card h2{font-size:18px;margin:0 0 10px}
+ .card div{margin:4px 0;color:#cfd8f5}
+ .btn{padding:9px 14px;border:0;border-radius:8px;background:#2a6df0;color:#fff;font-size:15px;cursor:pointer}
+ .btn.red{background:#c33}.btn.gray{background:#444}.btn.green{background:#2a9d4a}
+ input[type=text]{padding:10px;border-radius:8px;border:1px solid #3a4a80;background:#0a1124;color:#fff;font-size:16px}
+ .av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#2a3566;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;overflow:hidden}
+ .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#666;margin-right:6px}.dot.on{background:#2ee06a;box-shadow:0 0 6px #2ee06a}
+ .msg{min-height:20px;color:#ffb4b4}.msg.ok{color:#8ff0b0}
+</style>
+</head>
+<body>
+<script>document.body.dataset.theme='fall';</script>
+<nav>
+  <button type="button" class="nav-btn nav-home-btn" onclick="location.href='start.html'"><img src="favicon.ico" width="40px" height="40px" alt="Home"></button>
+  <button type="button" class="nav-btn" onclick="location.href='select.html'"><img src="media/nav-buttons/game.svg" width="40px" height="40px"></button>
+  <button type="button" class="nav-btn" aria-current="page" onclick="location.href='chat.html'" title="Chat"><img src="media/nav-buttons/chat.svg" width="40px" height="40px" alt="Chat"></button>
+  <button type="button" class="nav-btn" onclick="location.href='settings.html'"><img src="media/nav-buttons/settings.svg" width="40px" height="40px"></button>
+</nav>
+
+<style>
+ #cw{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+ #side{flex:1 1 230px;max-width:100%}
+ #main{flex:3 1 380px;min-width:0}
+ .chatrow{padding:10px;border-radius:10px;cursor:pointer;margin:4px 0;background:#0a1124;border:1px solid #1f2b52;color:#fff}
+ .chatrow.sel{border-color:#2a6df0;background:#14224a}
+ #log{height:min(52vh,460px);overflow-y:auto;background:#0a1124;border:1px solid #1f2b52;border-radius:10px;padding:10px}
+ .m{display:flex;gap:8px;margin:8px 0;align-items:flex-start}
+ .m .b{background:#17224a;border-radius:10px;padding:6px 10px;max-width:80%;word-wrap:break-word;overflow-wrap:anywhere;color:#fff}
+ .m .n{font-size:12px;color:#8fa2e8}.m.me{flex-direction:row-reverse}.m.me .b{background:#1d4fbf}
+ #sendrow{display:flex;gap:8px;margin-top:8px}#sendrow input{flex:1;min-width:0}
+</style>
+<div class="wrap">
+  <h1>Chat</h1>
+  <div style="color:#98a4d0;font-size:14px;margin-bottom:6px">Start a chat and share its code with the people you want to talk to. Only people who have the code can join.</div>
+  <div id="cw">
+   <div id="side" class="card" style="margin:0">
+     <h2>Your chats</h2><div id="chats"><div>Loading...</div></div>
+     <hr style="border:0;border-top:1px solid #1f2b52;margin:12px 0">
+     <div style="display:flex;gap:6px;margin-bottom:6px"><input type="text" id="cname" placeholder="New chat name" maxlength="40" style="flex:1;min-width:0"><button class="btn green" id="ccreate">Start</button></div>
+     <div style="display:flex;gap:6px"><input type="text" id="ccode" placeholder="Chat code" maxlength="14" autocapitalize="characters" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="cjoin">Join</button></div>
+     <div class="msg" id="cmsg"></div>
+   </div>
+   <div id="main" class="card" style="margin:0">
+     <div id="empty" style="color:#98a4d0">Pick a chat on the left, or start a new one.</div>
+     <div id="room" style="display:none">
+       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+         <div><div id="rname" style="font-size:20px;font-weight:700;color:#fff"></div><div style="font-size:14px">Code: <b id="rcode" style="letter-spacing:2px;color:#fff"></b> <button class="btn gray" id="copy" style="padding:4px 10px;font-size:13px">Copy</button></div></div>
+         <button class="btn red" id="leave">Leave chat</button>
+       </div>
+       <div id="members" style="font-size:13px;margin:8px 0;color:#98a4d0"></div>
+       <div id="log"></div>
+       <div id="sendrow"><input type="text" id="text" placeholder="Type a message..." maxlength="500" autocomplete="off"><button class="btn" id="send">Send</button></div>
+       <div class="msg" id="smsg"></div>
+     </div>
+   </div>
+  </div>
+</div>
+<script src="auth.js?v=19"></script><script src="cloak.js"></script>
+<script>
+(function(){
+function el(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
+function avatar(u,size){var s=size||40,a;if(u&&u.avatar){a=document.createElement('img');a.className='av';a.src=u.avatar;a.alt=''}else{a=el('span','','');a.className='av';a.textContent=((u&&u.username)||'?').charAt(0).toUpperCase()}a.style.width=a.style.height=s+'px';if(!(u&&u.avatar))a.style.fontSize=Math.round(s*0.45)+'px';return a}
+function whenReady(f){var n=0,iv=setInterval(function(){n++;if(window.novaAuth&&window.novaAuth.call&&window.novaAuth.games){clearInterval(iv);f()}else if(n>120)clearInterval(iv)},250)}
+function fmtT(t){try{return new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+
+var cur=null,lastId=0,mem={},seen={},timer=null,tL=null,meName='';
+function say(t,ok){var m=document.getElementById('cmsg');m.textContent=t||'';m.className='msg'+(ok?' ok':'')}
+var CE={name:'Give the chat a name.',nochat:'No chat has that code.',full:'That chat is full.',toomany:'You are in too many chats. Leave one first.',signin:'Please sign in again.'};
+function chats(){window.novaAuth.call('nova_chats').then(function(r){var b=document.getElementById('chats');b.textContent='';if(!r||!r.ok)return;
+  if(!r.rows.length){b.appendChild(el('div','','No chats yet.'));return}
+  r.rows.forEach(function(c){var d=el('div','','');d.className='chatrow'+(cur&&cur.code===c.code?' sel':'');d.appendChild(el('div','font-weight:700',c.name));d.appendChild(el('div','font-size:12px;color:#98a4d0',c.members+' member'+(c.members===1?'':'s')));
+    d.onclick=function(){open(c)};b.appendChild(d)})}).catch(function(){})}
+function open(c){cur=c;lastId=0;mem={};document.getElementById('empty').style.display='none';document.getElementById('room').style.display='block';
+  document.getElementById('rname').textContent=c.name;document.getElementById('rcode').textContent=c.code;document.getElementById('log').textContent='';document.getElementById('smsg').textContent='';poll(true);chats()}
+function draw(rows){var log=document.getElementById('log'),near=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+  rows.forEach(function(x){if(seen[x.id])return;seen[x.id]=1;var me=x.username===meName,m=el('div','','');m.className='m'+(me?' me':'');m.appendChild(avatar(mem[x.username]||{username:x.username},32));
+    var b=el('div','','');b.className='b';b.appendChild(el('div','',''));b.firstChild.className='n';b.firstChild.textContent=x.username+'  '+fmtT(x.at);b.appendChild(el('div','',x.body));m.appendChild(b);log.appendChild(m);lastId=Math.max(lastId,x.id)});
+  if(near||lastId===0)log.scrollTop=log.scrollHeight}
+function poll(first){if(!cur)return;var code=cur.code;window.novaAuth.call('nova_chat_msgs',{p_code:code,p_after:lastId}).then(function(r){if(!cur||cur.code!==code)return;
+  if(!r||!r.ok){if(r&&r.error==='notmember'){cur=null;document.getElementById('room').style.display='none';document.getElementById('empty').style.display='block';chats()}return}
+  mem={};var ms=document.getElementById('members');ms.textContent='Members: ';r.members.forEach(function(m,i){mem[m.username]=m;var s=el('span','white-space:nowrap');var d=el('span','');d.className='dot'+(m.online?' on':'');s.appendChild(d);s.appendChild(document.createTextNode(m.username));ms.appendChild(s);if(i<r.members.length-1)ms.appendChild(document.createTextNode('   '))});
+  if(first){seen={}}draw(r.rows)}).catch(function(){})}
+document.getElementById('ccreate').onclick=function(){var n=document.getElementById('cname').value.trim();window.novaAuth.call('nova_chat_create',{p_name:n}).then(function(r){if(r&&r.ok){document.getElementById('cname').value='';say('Chat started! Share the code with your friends.',true);chats();open({code:r.code,name:n,members:1})}else say(CE[r&&r.error]||'Could not start the chat.')}).catch(function(){say('Could not reach the server.')})};
+document.getElementById('cjoin').onclick=function(){var c=document.getElementById('ccode').value.trim();if(!c)return;window.novaAuth.call('nova_chat_join',{p_code:c}).then(function(r){if(r&&r.ok){document.getElementById('ccode').value='';say('Joined!',true);window.novaAuth.call('nova_chats').then(function(l){var f=l.rows.filter(function(x){return x.code===r.code})[0];if(f)open(f);chats()})}else say(CE[r&&r.error]||'Could not join.')}).catch(function(){say('Could not reach the server.')})};
+document.getElementById('leave').onclick=function(){if(!cur||!confirm('Leave this chat?'))return;window.novaAuth.call('nova_chat_leave',{p_code:cur.code}).then(function(){cur=null;document.getElementById('room').style.display='none';document.getElementById('empty').style.display='block';chats()})};
+document.getElementById('copy').onclick=function(){var t=cur&&cur.code;if(!t)return;try{navigator.clipboard.writeText(t)}catch(e){}this.textContent='Copied!';var b=this;setTimeout(function(){b.textContent='Copy'},1200)};
+function send(){var i=document.getElementById('text'),v=i.value.trim();if(!v||!cur)return;i.value='';var sm=document.getElementById('smsg');sm.textContent='';
+  window.novaAuth.call('nova_chat_send',{p_code:cur.code,p_body:v}).then(function(r){if(r&&r.ok)poll();else{sm.textContent=r&&r.error==='slow'?'You are sending messages too fast. Wait a moment.':'Could not send.';i.value=v}}).catch(function(){sm.textContent='Could not reach the server.';i.value=v})}
+document.getElementById('send').onclick=send;document.getElementById('text').addEventListener('keydown',function(e){if(e.key==='Enter')send()});
+whenReady(function(){meName=window.novaAuth.user;chats();setInterval(chats,15000);setInterval(function(){if(!document.hidden)poll()},3000)});
+})();
+</script>
+</body>
+</html>

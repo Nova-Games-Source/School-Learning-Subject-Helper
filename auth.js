@@ -256,6 +256,44 @@ window.__novaSelf = (document.currentScript && document.currentScript.src) || ''
         if (idle.length) { var b = el('div', 'margin:0 0 12px;padding:10px;border:1px solid #6b5300;border-radius:8px;color:#ffd23f'); b.textContent = 'Inactive for 14+ days: ' + idle.map(function (u) { return u.username; }).join(', '); o.body.insertBefore(b, o.body.firstChild); }
       });
     }
+    function openChats() {
+      var o = overlay('Chats (admin view)');
+      function list() {
+        o.body.textContent = ''; o.info.textContent = 'Loading...';
+        rpc('nova_admin_chats', { p_token: token }).then(function (r) {
+          if (!r || !r.ok) { o.info.textContent = 'Could not load.'; return; }
+          o.info.textContent = r.rows.length + ' chats. Tap Read to see messages. Messages are kept for 30 days.';
+          r.rows.forEach(function (c) {
+            var row = el('div', 'border:1px solid #333;border-radius:8px;padding:10px;margin:8px 0');
+            row.appendChild(el('div', 'font-weight:bold', c.name + '   (code ' + c.code + ')'));
+            row.appendChild(el('div', 'color:#aaa;margin:4px 0', 'Owner: ' + c.owner + '   Members: ' + (c.members || '') + '   Messages: ' + c.count));
+            var bar = el('div', 'display:flex;gap:8px;flex-wrap:wrap');
+            bar.appendChild(btn('Read', '#2a6df0', function () { read(c); }));
+            bar.appendChild(btn('Delete chat', '#c33', function () {
+              if (!confirm('Delete this whole chat for everyone?')) return;
+              rpc('nova_admin_chat_delete', { p_token: token, p_code: c.code }).then(function (x) { if (x && x.ok) list(); else alert('Could not delete.'); }).catch(fail);
+            }));
+            row.appendChild(bar); o.body.appendChild(row);
+          });
+        }).catch(function () { o.info.textContent = 'Could not reach the server.'; });
+      }
+      function read(c) {
+        o.body.textContent = ''; o.info.textContent = 'Loading messages...';
+        o.body.appendChild(btn('Back to chats', '#555', list));
+        var box = el('div', 'margin-top:10px'); o.body.appendChild(box);
+        rpc('nova_admin_chat_msgs', { p_token: token, p_code: c.code }).then(function (r) {
+          if (!r || !r.ok) { o.info.textContent = 'Could not load.'; return; }
+          o.info.textContent = c.name + ' - latest ' + r.rows.length + ' messages';
+          r.rows.forEach(function (m) {
+            var line = el('div', 'border-bottom:1px solid #222;padding:6px 0;display:flex;gap:8px;justify-content:space-between;align-items:flex-start');
+            line.appendChild(el('div', 'word-break:break-word', m.username + '  (' + fmt(m.at) + '):  ' + m.body));
+            line.appendChild(btn('Delete', '#555', function () { rpc('nova_admin_chat_delete', { p_token: token, p_code: c.code, p_msg: m.id }).then(function () { line.remove(); }).catch(fail); }));
+            box.appendChild(line);
+          });
+        }).catch(function () { o.info.textContent = 'Could not reach the server.'; });
+      }
+      list();
+    }
     function openRequests() {
       var o = overlay('Game requests');
       function load() {
@@ -346,11 +384,11 @@ window.__novaSelf = (document.currentScript && document.currentScript.src) || ''
       adminBtn = el('button', 'position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:8px 14px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;font:14px sans-serif;cursor:pointer;opacity:.85', 'Admin');
       adminPanel = el('div', 'display:none;position:fixed;left:12px;bottom:56px;z-index:2147483000;width:260px;max-width:calc(100vw - 24px);padding:14px;border-radius:10px;border:1px solid #444;background:#111;color:#fff;font:14px sans-serif');
       var users = el('button', bs, 'Users & sign-ins'), ads = el('button', bs, 'Ad requests'); lockBtn = el('button', bs, ''); var out = el('button', bs + ';background:#555', 'Sign out');
-      var ban = el('button', bs, 'Announcement banner'), hid = el('button', bs, 'Hide / show games'), his = el('button', bs, 'Sign-in history'), req = el('button', bs, 'Game requests'), pop = el('button', bs, 'Popular games');
+      var ban = el('button', bs, 'Announcement banner'), hid = el('button', bs, 'Hide / show games'), his = el('button', bs, 'Sign-in history'), req = el('button', bs, 'Game requests'), pop = el('button', bs, 'Popular games'), cha = el('button', bs, 'Chats');
       adminPanel.style.maxHeight = 'calc(100vh - 80px)'; adminPanel.style.overflowY = 'auto';
       adminPanel.appendChild(el('div', 'font-weight:bold;margin-bottom:6px', 'Admin panel'));
-      [users, his, ads, req, ban, hid, pop, lockBtn, out].forEach(function (b) { adminPanel.appendChild(b); });
-      ads.onclick = openAds; ban.onclick = openBanner; hid.onclick = openHidden; his.onclick = openHistory; req.onclick = openRequests; pop.onclick = openPopular;
+      [users, his, ads, req, ban, hid, pop, cha, lockBtn, out].forEach(function (b) { adminPanel.appendChild(b); });
+      ads.onclick = openAds; ban.onclick = openBanner; hid.onclick = openHidden; his.onclick = openHistory; req.onclick = openRequests; pop.onclick = openPopular; cha.onclick = openChats;
       syncLock();
       adminBtn.onclick = function () { adminPanel.style.display = adminPanel.style.display === 'none' ? 'block' : 'none'; };
       users.onclick = openUsers;

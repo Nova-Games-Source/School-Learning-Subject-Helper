@@ -27,6 +27,9 @@
       <button type="button" class="nav-btn" onclick="window.location.href='select.html'">
         <img src="media/nav-buttons/game.svg" width="40px" height="40px">
       </button>
+      <button type="button" class="nav-btn" onclick="location.href='chat.html'" title="Chat">
+        <img src="media/nav-buttons/chat.svg" width="40px" height="40px" alt="Chat">
+      </button>
       <button type="button" class="nav-btn" onclick="location.href='settings.html'">
         <img src="media/nav-buttons/settings.svg" width="40px" height="40px">
       </button>
@@ -54,7 +57,7 @@
   <canvas id="stars" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas>
   <div id="main" style="position:relative;z-index:1">
     <main id="homestuff">
-      <h1 id="welcome" style="margin:0;font-family:Outfit,system-ui,sans-serif;color:#fff;font-size:clamp(26px,5vw,40px);text-shadow:0 2px 12px #000a">Welcome back</h1>
+      <h1 id="welcome" style="margin:0;font-family:Outfit,system-ui,sans-serif;color:#fff;font-size:clamp(26px,5vw,40px);text-shadow:0 2px 12px #000a">Welcome Back!</h1>
       <img class="site-logo-img" src="media/full.png" width="250px" alt="Nova logo">
       <div class="site-logo-text">Nova Games</div>
       <form id="searchform" action="https://duckduckgo.com/" method="get" target="_blank" rel="noopener">
@@ -190,7 +193,7 @@
   function row(title,list){if(!list.length)return;var r=document.getElementById('rows'),t=document.createElement('div');t.className='row-title';t.textContent=title;var g=document.createElement('div');g.className='grow';list.forEach(function(l){g.appendChild(tile(l))});r.appendChild(t);r.appendChild(g)}
   var tries=0,iv=setInterval(function(){tries++;if(window.novaAuth&&window.novaAuth.games){clearInterval(iv);go()}else if(tries>80)clearInterval(iv)},250);
   function go(){
-    var w=document.getElementById('welcome');w.textContent='Welcome back, '+window.novaAuth.user;
+    var w=document.getElementById('welcome');
     window.novaAuth.games().then(function(all){
       var by={};all.forEach(function(g){by[g.slug]=g});
       var rec=[];try{rec=JSON.parse(localStorage.getItem('dotgui_recent')||'[]')}catch(e){}
@@ -206,6 +209,6 @@
 })();
 </script>
 </body>
-  <script src="auth.js?v=18"></script><script src="cloak.js"></script>
+  <script src="auth.js?v=19"></script><script src="cloak.js"></script>
   <!-- Based on DotGUI by DotLYHiyou, licensed under the Apache License 2.0. See the LICENSE file. -->
 </html>

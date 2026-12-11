@@ -2,265 +2,105 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Profile | Nova Games</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <style>
- body{background:#050816}
- #pf{max-width:760px;margin:20px auto;padding:0 16px;color:#fff;font-family:system-ui,sans-serif}
- #pf h1{font-family:Outfit,system-ui,sans-serif;margin:0 0 4px}
+ body{background:#050816 !important}
+ .wrap{max-width:820px;margin:16px auto;padding:0 14px 40px;color:#fff;font-family:system-ui,sans-serif}
+ .wrap h1{font-family:Outfit,system-ui,sans-serif;margin:0 0 6px}
  .card{background:#0e1630;border:1px solid #1f2b52;border-radius:14px;padding:14px 16px;margin:12px 0}
+ .card h2{font-size:18px;margin:0 0 10px}
  .card div{margin:4px 0;color:#cfd8f5}
- .grow{display:flex;gap:12px;flex-wrap:wrap}
- .gtile{width:96px;text-align:center;cursor:pointer;font-size:13px}
- .gtile img{width:96px;height:96px;object-fit:cover;border-radius:14px;display:block;margin-bottom:4px;background:#111}
- .gtile span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- h2{font-size:18px;margin:0 0 10px}
+ .btn{padding:9px 14px;border:0;border-radius:8px;background:#2a6df0;color:#fff;font-size:15px;cursor:pointer}
+ .btn.red{background:#c33}.btn.gray{background:#444}.btn.green{background:#2a9d4a}
+ input[type=text]{padding:10px;border-radius:8px;border:1px solid #3a4a80;background:#0a1124;color:#fff;font-size:16px}
+ .av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#2a3566;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;overflow:hidden}
+ .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#666;margin-right:6px}.dot.on{background:#2ee06a;box-shadow:0 0 6px #2ee06a}
+ .msg{min-height:20px;color:#ffb4b4}.msg.ok{color:#8ff0b0}
 </style>
 </head>
 <body>
 <script>document.body.dataset.theme='fall';</script>
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <title>Nova Games</title>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="icon" type="image/png" href="favicon.png?v=2" />
-    
-  </head>
-  <body>
-    <script>document.body.dataset.theme='fall';</script>
-    <div class="ticker">
-      <div class="ticker-track">
-        <span>Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.</span>
-        <span aria-hidden="true">Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.&emsp;&emsp;Check the settings to better insure the secrecy of this website.</span>
-      </div>
-    </div>
-    <div id="adboard" style="display:none;position:relative;width:100%;height:110px;overflow:hidden;background:#000;border-bottom:1px solid rgba(0,242,255,0.25)">
-      <img id="adimg" alt="Advertisement" style="width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s">
-      <a id="adlink" target="_blank" rel="noopener noreferrer" style="position:absolute;right:8px;bottom:6px;background:#000;color:#fff;padding:4px 10px;font:13px/1.2 system-ui,sans-serif;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none"></a>
-    </div>
-    <nav>
-      <button type="button" class="nav-btn nav-home-btn" aria-current="page"  onclick="location.href='start.html'">
-        <img src="favicon.ico" width="40px" height="40px" alt="Home">
-      </button>
-      <button type="button" class="nav-btn" onclick="window.location.href='select.html'">
-        <img src="media/nav-buttons/game.svg" width="40px" height="40px">
-      </button>
-      <button type="button" class="nav-btn" onclick="location.href='settings.html'">
-        <img src="media/nav-buttons/settings.svg" width="40px" height="40px">
-      </button>
-    </nav>
-  <style>
-    body{background:#050816 !important}
-    .site-logo-text{color:#fff !important}
-    .row-title{color:#fff;font:700 18px Outfit,system-ui,sans-serif;margin:0 0 8px;text-align:left}
-    .grow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-    .gtile{flex:none;width:96px;text-align:center;cursor:pointer;color:#fff;font:13px system-ui,sans-serif}
-    .gtile img{width:96px;height:96px;object-fit:cover;border-radius:14px;display:block;margin-bottom:4px;background:#111;box-shadow:0 2px 10px #0008}
-    .gtile span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    #rows{width:min(760px,94vw);display:flex;flex-direction:column;gap:6px}
-  </style>
-  <style>
-    .ticker-track { animation: ticker-scroll 60s linear infinite; }
-    .ticker:hover .ticker-track { animation-play-state: running; }
-    #homestuff { display:flex; flex-direction:column; align-items:center; gap:20px; text-align:center; min-height:60vh; justify-content:center; }
-    .site-logo-img { width:250px; }
-    .site-logo-text { display:none; font-family:Outfit,sans-serif; font-size:64px; font-weight:800; letter-spacing:2px; color:#063a5c; line-height:1; }
-    #searchform { display:flex; gap:8px; width:min(520px,90vw); }
-    #searchform input { flex:1; padding:12px 16px; font-size:16px; border-radius:999px; border:2px solid #063a5c; outline:none; }
-    #searchform button { padding:12px 20px; font-size:16px; border-radius:999px; border:0; background:#063a5c; color:#fff; cursor:pointer; }
-  </style>
-  <canvas id="stars" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas>
-  <div id="main" style="position:relative;z-index:1">
-    <main id="homestuff">
-      <h1 id="welcome" style="margin:0;font-family:Outfit,system-ui,sans-serif;color:#fff;font-size:clamp(26px,5vw,40px);text-shadow:0 2px 12px #000a">Welcome back</h1>
-      <img class="site-logo-img" src="media/full.png" width="250px" alt="Nova logo">
-      <div class="site-logo-text">Nova Games</div>
-      <form id="searchform" action="https://duckduckgo.com/" method="get" target="_blank" rel="noopener">
-        <input type="text" name="q" placeholder="Search the web with DuckDuckGo" autocomplete="off" aria-label="Search the web">
-        <button type="submit">Search</button>
-      </form>
-      <button type="button" id="adreq-btn" style="padding:10px 18px;font-size:15px;border-radius:999px;border:2px solid #063a5c;background:#fff;color:#063a5c;cursor:pointer">Request to put an ad</button>
-      <div id="answerbox" style="display:none;width:min(520px,90vw);text-align:left;background:#fff;border:2px solid #063a5c;border-radius:16px;padding:14px 18px;color:#111;font-size:16px;line-height:1.45">
-        <div id="anstitle" style="font-weight:700;margin-bottom:6px"></div>
-        <div id="anstext"></div>
-        <div id="anslinks" style="margin-top:10px;font-size:14px"></div>
-      </div>
-      <div id="rows"></div>
-    </main>
-  </div>
-  <script>
-          // dotgui-panic: global panic key, guards typing
-          document.addEventListener('keydown', function(e) {
-            var t = e.target;
-            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-            var key = '';
-            try { key = localStorage.getItem('dotgui_panic_key') || 'k'; } catch (err) { key = 'k'; }
-            if ((e.key || '').toLowerCase() !== (key || '').toLowerCase() || !key) return;
-            try {
-              document.title = 'Google';
-              var f = document.querySelector("link[rel~='icon']");
-              if (f) f.href = 'https://www.google.com/favicon.ico';
-            } catch (err) {}
-            var go = true, url = 'https://classroom.google.com';
-            try {
-              go = (localStorage.getItem('dotgui_panic_redirect') || 'true') === 'true';
-              url = localStorage.getItem('dotgui_panic_url') || url;
-            } catch (err) {}
-            if (go && url) window.location.href = url;
-          });
-        </script>
-<script>
-(function(){
-  var f=document.getElementById('searchform'),box=document.getElementById('answerbox'),
-      t=document.getElementById('anstitle'),x=document.getElementById('anstext'),l=document.getElementById('anslinks');
-  function links(q,wiki){
-    l.textContent='';
-    if(wiki){var a=document.createElement('a');a.href=wiki;a.target='_blank';a.rel='noopener';a.textContent='Read more on Wikipedia';l.appendChild(a);l.appendChild(document.createTextNode('  \u00b7  '));}
-    var d=document.createElement('a');d.href='https://duckduckgo.com/?q='+encodeURIComponent(q);d.target='_blank';d.rel='noopener';d.textContent='Search DuckDuckGo';l.appendChild(d);
-  }
-  function calc(str){
-    var s=str.toLowerCase().replace(/^(what is|what's|whats|calculate|solve|compute)\s+/,'').replace(/[?=]+\s*$/,'')
-      .replace(/\bplus\b/g,'+').replace(/\bminus\b/g,'-').replace(/\btimes\b|\bmultiplied by\b/g,'*').replace(/\bdivided by\b|\bover\b/g,'/')
-      .replace(/\bto the power of\b/g,'^').replace(/(\d)\s*x\s*(?=[\d(])/g,'$1*').replace(/\u00d7/g,'*').replace(/\u00f7/g,'/').replace(/,/g,'');
-    var m=s.match(/^([\d.]+)\s*%\s*of\s*([\d.]+)$/);if(m)return parseFloat(m[1])*parseFloat(m[2])/100;
-    if(!/^[\d+\-*\/^%().\s]*(sqrt\(|[\d+\-*\/^%().\s])*$/.test(s)||!/\d/.test(s)||!/[+\-*\/^%]|sqrt/.test(s))return null;
-    var i=0;
-    function ws(){while(s[i]===' ')i++}
-    function num(){ws();
-      if(s.substr(i,5)==='sqrt('){i+=5;var v=add();ws();if(s[i]!==')')throw 0;i++;return Math.sqrt(v)}
-      if(s[i]==='('){i++;var v=add();ws();if(s[i]!==')')throw 0;i++;return v}
-      if(s[i]==='-'){i++;return -pow()}
-      var st=i;while(/[\d.]/.test(s[i]||''))i++;if(st===i)throw 0;var n=parseFloat(s.slice(st,i));if(isNaN(n))throw 0;
-      ws();if(s[i]==='%'){i++;n=n/100}return n}
-    function pow(){var b=num();ws();if(s[i]==='^'){i++;return Math.pow(b,pow())}return b}
-    function mul(){var v=pow();for(;;){ws();var c=s[i];if(c==='*'){i++;v*=pow()}else if(c==='/'){i++;v/=pow()}else return v}}
-    function add(){var v=mul();for(;;){ws();var c=s[i];if(c==='+'){i++;v+=mul()}else if(c==='-'){i++;v-=mul()}else return v}}
-    try{var r=add();ws();if(i!==s.length||!isFinite(r))return null;return r}catch(e){return null}
-  }
-  f.addEventListener('submit',function(e){
-    e.preventDefault();
-    var q=f.q.value.trim();if(!q)return;
-    box.style.display='block';t.textContent=q;
-    var c=calc(q);if(c!==null){t.textContent=q+' =';x.textContent=String(Math.round(c*1e10)/1e10);links(q,'');return;}
-    x.textContent='Looking that up...';links(q,'');
-    var url='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=extracts%7Cinfo&exintro=1&explaintext=1&exsentences=4&inprop=url&format=json&origin=*';
-    fetch(url).then(function(r){return r.json()}).then(function(j){
-      var p=j&&j.query&&j.query.pages;p=p&&p[Object.keys(p)[0]];
-      if(p&&p.extract){t.textContent=p.title;x.textContent=p.extract;links(q,p.fullurl);}
-      else{x.textContent='I could not find a quick answer for that. Try DuckDuckGo below.';}
-    }).catch(function(){x.textContent='Could not load an answer right now. Try DuckDuckGo below.';});
-  });
-})();
-</script>
-<script>
-(function(){
-  var ads=[],ai=0,board=document.getElementById('adboard'),img=document.getElementById('adimg'),lnk=document.getElementById('adlink');
-  function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}}
-  function show(){var a=ads[ai%ads.length];img.style.opacity=0;setTimeout(function(){img.src=a.image;img.alt=a.site;lnk.href=a.link;lnk.textContent=host(a.link);img.style.opacity=1},250)}
-  function startAds(r){if(!r||!r.ok||!r.ads.length)return;ads=r.ads;board.style.display='block';ai=0;show();if(ads.length>1)setInterval(function(){ai++;show()},5000)}
-  function el(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
-  function shrink(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onerror=function(){rej()};fr.onload=function(){var im=new Image();im.onerror=function(){rej()};im.onload=function(){
-    var w=Math.min(1000,im.width),h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
-    var q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>500000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}if(d.length>500000)rej();else res(d)};im.src=fr.result};fr.readAsDataURL(file)})}
-  var ERR={signin:'Please sign in again.',name:'Type the name of your website (up to 60 letters).',link:'The link must start with http:// or https://',image:'That photo could not be used. Try a different one.',toomany:'You already have 3 requests waiting. Please wait for a decision.',full:'Too many requests right now. Try again later.'};
-  function openForm(){
-    var o=el('div','position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px');
-    var b=el('div','background:#fff;color:#111;border-radius:14px;padding:18px;width:min(420px,100%);font:15px system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto');
-    var f='padding:10px;border:1px solid #888;border-radius:8px;font-size:16px;width:100%';
-    var name=el('input',f);name.placeholder='Website name';name.maxLength=60;
-    var link=el('input',f);link.placeholder='Website link (https://...)';link.type='url';
-    var file=el('input',f);file.type='file';file.accept='image/*';
-    var msg=el('div','min-height:20px;color:#b00020');
-    var go=el('button','padding:10px;border:0;border-radius:8px;background:#063a5c;color:#fff;font-size:16px;cursor:pointer','Send request');
-    var cl=el('button','padding:10px;border:0;border-radius:8px;background:#ddd;color:#111;font-size:16px;cursor:pointer','Cancel');
-    b.appendChild(el('div','font-weight:700;font-size:18px','Request to put an ad'));
-    b.appendChild(el('div','color:#444','Send your website name, link and a photo. The admin will look at it first. If it is accepted, your photo shows on the ad board with your link.'));
-    [name,link,file,msg,go,cl].forEach(function(x){b.appendChild(x)});o.appendChild(b);document.body.appendChild(o);
-    cl.onclick=function(){o.remove()};
-    go.onclick=function(){
-      msg.style.color='#b00020';
-      if(!name.value.trim()){msg.textContent=ERR.name;return}
-      if(!/^https?:\/\/\S+$/i.test(link.value.trim())){msg.textContent=ERR.link;return}
-      if(!file.files[0]){msg.textContent='Choose a photo for your ad.';return}
-      if(!window.novaAuth||!window.novaAuth.call){msg.textContent='Please wait a moment and try again.';return}
-      go.disabled=true;msg.style.color='#333';msg.textContent='Sending...';
-      shrink(file.files[0]).then(function(d){return window.novaAuth.call('nova_ad_request',{p_site:name.value.trim(),p_link:link.value.trim(),p_image:d})}).then(function(r){
-        if(r&&r.ok){b.textContent='';b.appendChild(el('div','font-weight:700;font-size:18px','Request sent!'));b.appendChild(el('div','color:#444','The admin will review it. If it is accepted, it will show on the ad board.'));var ok=el('button','padding:10px;border:0;border-radius:8px;background:#063a5c;color:#fff;font-size:16px;cursor:pointer','Done');ok.onclick=function(){o.remove()};b.appendChild(ok)}
-        else{go.disabled=false;msg.style.color='#b00020';msg.textContent=ERR[r&&r.error]||'Could not send. Try again.'}
-      }).catch(function(){go.disabled=false;msg.style.color='#b00020';msg.textContent='That photo could not be used or the server could not be reached.'});
-    };
-  }
-  document.getElementById('adreq-btn').onclick=openForm;
-  var tries=0,iv=setInterval(function(){tries++;if(window.novaAuth&&window.novaAuth.call){clearInterval(iv);window.novaAuth.call('nova_ads').then(startAds).catch(function(){})}else if(tries>80)clearInterval(iv)},250);
-})();
-</script>
-<script>
-(function(){
-  // animated stars
-  var c=document.getElementById('stars'),x=c.getContext('2d'),S=[],W,H,reduce=false;
-  try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-  function size(){var d=Math.min(window.devicePixelRatio||1,2);W=c.width=innerWidth*d;H=c.height=innerHeight*d;S=[];var n=Math.round(innerWidth*innerHeight/6000);for(var i=0;i<n;i++)S.push({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.4+.3)*d,p:Math.random()*6.28,s:Math.random()*.02+.005,v:(Math.random()*.15+.03)*d})}
-  function frame(){x.clearRect(0,0,W,H);for(var i=0;i<S.length;i++){var t=S[i];t.p+=t.s;t.y-=reduce?0:t.v;if(t.y<0){t.y=H;t.x=Math.random()*W}x.globalAlpha=.35+.65*Math.abs(Math.sin(t.p));x.fillStyle='#cfe8ff';x.beginPath();x.arc(t.x,t.y,t.r,0,6.283);x.fill()}x.globalAlpha=1;if(!document.hidden)requestAnimationFrame(frame)}
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)requestAnimationFrame(frame)});
-  addEventListener('resize',size);size();frame();
-  // welcome + game rows
-  function tile(g,sub){var d=document.createElement('div');d.className='gtile';var im=document.createElement('img');im.src=g.img;im.alt=g.title;im.loading='lazy';var n=document.createElement('span');n.textContent=g.title;d.appendChild(im);d.appendChild(n);d.onclick=function(){location.href=g.page};return d}
-  function row(title,list){if(!list.length)return;var r=document.getElementById('rows'),t=document.createElement('div');t.className='row-title';t.textContent=title;var g=document.createElement('div');g.className='grow';list.forEach(function(l){g.appendChild(tile(l))});r.appendChild(t);r.appendChild(g)}
-  var tries=0,iv=setInterval(function(){tries++;if(window.novaAuth&&window.novaAuth.games){clearInterval(iv);go()}else if(tries>80)clearInterval(iv)},250);
-  function go(){
-    var w=document.getElementById('welcome');w.textContent='Welcome back, '+window.novaAuth.user;
-    window.novaAuth.games().then(function(all){
-      var by={};all.forEach(function(g){by[g.slug]=g});
-      var rec=[];try{rec=JSON.parse(localStorage.getItem('dotgui_recent')||'[]')}catch(e){}
-      var rl=[];rec.forEach(function(r){var m=(r.page||'').match(/game-pages\/([^.\/]+)\.html/);if(m&&by[m[1]]&&rl.indexOf(by[m[1]])<0)rl.push(by[m[1]])});
-      window.novaAuth.call('nova_popular',{p_limit:8}).then(function(p){
-        var hid=window.novaAuth.hidden||[],pl=[];
-        if(p&&p.ok)p.rows.forEach(function(x){if(by[x.slug]&&(hid.indexOf(x.slug)<0||window.novaAuth.admin))pl.push(by[x.slug])});
-        document.getElementById('rows').textContent='';
-        row('Popular games',pl);row('Recently played',rl.filter(function(g){return hid.indexOf(g.slug)<0||window.novaAuth.admin}).slice(0,8));
-      }).catch(function(){row('Recently played',rl.slice(0,8))});
-    });
-  }
-})();
-</script>
-</body>
-  <script src="auth.js?v=18"></script><script src="cloak.js"></script>
-  <!-- Based on DotGUI by DotLYHiyou, licensed under the Apache License 2.0. See the LICENSE file. -->
-</html>
+<nav>
+  <button type="button" class="nav-btn nav-home-btn" onclick="location.href='start.html'"><img src="favicon.ico" width="40px" height="40px" alt="Home"></button>
+  <button type="button" class="nav-btn" onclick="location.href='select.html'"><img src="media/nav-buttons/game.svg" width="40px" height="40px"></button>
+  <button type="button" class="nav-btn" onclick="location.href='chat.html'" title="Chat"><img src="media/nav-buttons/chat.svg" width="40px" height="40px" alt="Chat"></button>
+  <button type="button" class="nav-btn" onclick="location.href='settings.html'"><img src="media/nav-buttons/settings.svg" width="40px" height="40px"></button>
+</nav>
 
-<div id="pf">
-  <h1 id="who">Profile</h1>
-  <div class="card" id="info">Loading...</div>
-  <div class="card"><h2>Favorite games</h2><div class="grow" id="favs"></div></div>
-  <div class="card"><h2>Recently played</h2><div class="grow" id="recent"></div></div>
+<div class="wrap">
+  <h1>Profile</h1>
+  <div class="card">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div id="avbox"></div>
+      <div style="flex:1;min-width:200px">
+        <div id="who" style="font-size:22px;font-weight:700;color:#fff">...</div>
+        <div id="since" style="font-size:13px;color:#98a4d0"></div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="pick">Choose photo</button><button class="btn gray" id="rm">Remove photo</button>
+          <input type="file" id="file" accept="image/*" style="display:none">
+        </div>
+        <div class="msg" id="avmsg"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card"><h2>Change username</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="newname" placeholder="New username" maxlength="20" autocapitalize="none" autocomplete="off"><button class="btn" id="rename">Change</button></div>
+    <div style="font-size:13px;color:#98a4d0">3 to 20 letters, numbers or underscores. You can change it once a day.</div><div class="msg" id="nmsg"></div></div>
+  <div class="card"><h2>Friends</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="fname" placeholder="Friend's username" maxlength="20" autocapitalize="none" autocomplete="off"><button class="btn green" id="fadd">Add friend</button></div>
+    <div class="msg" id="fmsg"></div><div id="flist"></div></div>
+  <div class="card"><h2>Favorite games</h2><div class="grow" id="favs" style="display:flex;gap:12px;flex-wrap:wrap"></div></div>
+  <div class="card"><h2>Recently played</h2><div class="grow" id="recent" style="display:flex;gap:12px;flex-wrap:wrap"></div></div>
 </div>
-<script src="auth.js?v=18"></script><script src="cloak.js"></script>
+<script src="auth.js?v=19"></script><script src="cloak.js"></script>
 <script>
 (function(){
-  function fmt(t){try{return t?new Date(t).toLocaleString():'-'}catch(e){return '-'}}
-  function tile(g){var d=document.createElement('div');d.className='gtile';var im=document.createElement('img');im.src=g.img;im.alt=g.title;im.loading='lazy';var n=document.createElement('span');n.textContent=g.title;d.appendChild(im);d.appendChild(n);d.onclick=function(){location.href=g.page};return d}
-  function fill(id,list,empty){var b=document.getElementById(id);b.textContent='';if(!list.length){b.textContent=empty;return}list.forEach(function(g){b.appendChild(tile(g))})}
-  var tries=0,iv=setInterval(function(){tries++;if(window.novaAuth&&window.novaAuth.games){clearInterval(iv);go()}else if(tries>80)clearInterval(iv)},250);
-  function go(){
-    document.getElementById('who').textContent=window.novaAuth.user;
-    window.novaAuth.call('nova_profile').then(function(r){
-      var i=document.getElementById('info');i.textContent='';
-      if(!r||!r.ok){i.textContent='Could not load your profile.';return}
-      [['Account created',fmt(r.created)],['Last sign-in',fmt(r.last)],['Times signed in',String(r.count)]].forEach(function(p){var d=document.createElement('div');d.textContent=p[0]+': '+p[1];i.appendChild(d)});
-    }).catch(function(){document.getElementById('info').textContent='Could not reach the server.'});
-    window.novaAuth.games().then(function(all){
-      var by={};all.forEach(function(g){by[g.slug]=g});
-      function slugs(arr){var out=[];arr.forEach(function(p){var m=(typeof p==='string'?p:(p&&p.page)||'').match(/game-pages\/([^.\/]+)\.html/);if(m&&by[m[1]]&&out.indexOf(by[m[1]])<0)out.push(by[m[1]])});return out}
-      var f=[],r=[];try{f=JSON.parse(localStorage.getItem('dotgui_favs')||'[]')}catch(e){}try{r=JSON.parse(localStorage.getItem('dotgui_recent')||'[]')}catch(e){}
-      fill('favs',slugs(f),'No favorites yet. Tap the star on a game to add one.');fill('recent',slugs(r),'Nothing played yet.');
-    });
-  }
+function el(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
+function avatar(u,size){var s=size||40,a;if(u&&u.avatar){a=document.createElement('img');a.className='av';a.src=u.avatar;a.alt=''}else{a=el('span','','');a.className='av';a.textContent=((u&&u.username)||'?').charAt(0).toUpperCase()}a.style.width=a.style.height=s+'px';if(!(u&&u.avatar))a.style.fontSize=Math.round(s*0.45)+'px';return a}
+function whenReady(f){var n=0,iv=setInterval(function(){n++;if(window.novaAuth&&window.novaAuth.call&&window.novaAuth.games){clearInterval(iv);f()}else if(n>120)clearInterval(iv)},250)}
+function fmtT(t){try{return new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+
+var me=null;
+function say(id,t,ok){var m=document.getElementById(id);m.textContent=t||'';m.className='msg'+(ok?' ok':'')}
+function drawAv(){var b=document.getElementById('avbox');b.textContent='';b.appendChild(avatar(me,96))}
+function load(){window.novaAuth.call('nova_profile').then(function(r){
+  if(!r||!r.ok){document.getElementById('who').textContent='Could not load your profile.';return}
+  me=r;document.getElementById('who').textContent=r.username;document.getElementById('since').textContent='Member since '+fmtT(r.created)+' - signed in '+r.count+' times';drawAv();
+  document.getElementById('rename').disabled=!!r.admin;if(r.admin)say('nmsg','The admin account name cannot be changed.')
+}).catch(function(){document.getElementById('who').textContent='Could not reach the server.'})}
+function square(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onerror=rej;fr.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){
+  var s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);
+  var q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>80000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}d.length>80000?rej():res(d)};im.src=fr.result};fr.readAsDataURL(file)})}
+document.getElementById('pick').onclick=function(){document.getElementById('file').click()};
+document.getElementById('file').onchange=function(){var f=this.files[0];if(!f)return;say('avmsg','Saving...',true);
+  square(f).then(function(d){return window.novaAuth.call('nova_set_avatar',{p_image:d})}).then(function(r){if(r&&r.ok){say('avmsg','Photo saved!',true);load()}else say('avmsg','That photo could not be used.')}).catch(function(){say('avmsg','That photo could not be used.')});this.value=''};
+document.getElementById('rm').onclick=function(){window.novaAuth.call('nova_set_avatar',{p_image:''}).then(function(){say('avmsg','Photo removed.',true);load()})};
+var NE={badname:'Use 3 to 20 letters, numbers or underscores.',taken:'That username is already taken.',wait:'You can only change your name once a day.',admin:'The admin name cannot be changed.',signin:'Please sign in again.'};
+document.getElementById('rename').onclick=function(){var v=document.getElementById('newname').value.trim();if(!v)return;say('nmsg','Saving...',true);
+  window.novaAuth.call('nova_rename',{p_new:v}).then(function(r){if(r&&r.ok){say('nmsg','Done! Your username is now '+r.user,true);setTimeout(function(){location.reload()},900)}else say('nmsg',NE[r&&r.error]||'Could not change it.')}).catch(function(){say('nmsg','Could not reach the server.')})};
+var FE={nouser:'There is no account with that username.',full:'Your friends list is full.',signin:'Please sign in again.'};
+function friends(){window.novaAuth.call('nova_friends').then(function(r){var b=document.getElementById('flist');b.textContent='';if(!r||!r.ok)return;
+  if(!r.rows.length){b.appendChild(el('div','','No friends yet. Type a username above to add one.'));return}
+  var order={incoming:0,friend:1,outgoing:2},lab={incoming:'wants to be your friend',friend:'',outgoing:'request sent'};
+  r.rows.sort(function(a,b){return order[a.state]-order[b.state]||a.username.localeCompare(b.username)}).forEach(function(f){
+    var row=el('div','display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #1f2b52;flex-wrap:wrap');row.appendChild(avatar(f,36));
+    var n=el('div','flex:1;min-width:120px;color:#fff');var d=el('span','');d.className='dot'+(f.online&&f.state==='friend'?' on':'');n.appendChild(d);n.appendChild(document.createTextNode(f.username+(lab[f.state]?'  ('+lab[f.state]+')':'')));row.appendChild(n);
+    function act(t,cls,acc){var x=el('button','',t);x.className='btn '+cls;x.onclick=function(){window.novaAuth.call('nova_friend_respond',{p_user:f.username,p_accept:acc}).then(friends)};row.appendChild(x)}
+    if(f.state==='incoming'){act('Accept','green',true);act('Decline','gray',false)}else act(f.state==='friend'?'Remove':'Cancel','gray',false);
+    b.appendChild(row)})}).catch(function(){})}
+document.getElementById('fadd').onclick=function(){var v=document.getElementById('fname').value.trim();if(!v)return;
+  window.novaAuth.call('nova_friend_request',{p_user:v}).then(function(r){if(r&&r.ok){say('fmsg',r.state==='friend'?'You are now friends!':'Friend request sent.',true);document.getElementById('fname').value='';friends()}else say('fmsg',FE[r&&r.error]||'Could not add.')}).catch(function(){say('fmsg','Could not reach the server.')})};
+function tile(g){var d=el('div','width:96px;text-align:center;cursor:pointer;font-size:13px');var im=el('img','width:96px;height:96px;object-fit:cover;border-radius:14px;display:block;margin-bottom:4px;background:#111');im.src=g.img;im.alt=g.title;im.loading='lazy';d.appendChild(im);d.appendChild(el('span','display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap',g.title));d.onclick=function(){location.href='pages/game-pages/'+g.slug+'.html'};return d}
+function fill(id,list,empty){var b=document.getElementById(id);b.textContent='';if(!list.length){b.textContent=empty;return}list.forEach(function(g){b.appendChild(tile(g))})}
+whenReady(function(){load();friends();setInterval(friends,15000);
+  window.novaAuth.games().then(function(all){var by={};all.forEach(function(g){by[g.slug]=g});
+    function slugs(arr){var out=[];arr.forEach(function(p){var m=(typeof p==='string'?p:(p&&p.page)||'').match(/game-pages\/([^.\/]+)\.html/);if(m&&by[m[1]]&&out.indexOf(by[m[1]])<0)out.push(by[m[1]])});return out}
+    var f=[],r=[];try{f=JSON.parse(localStorage.getItem('dotgui_favs')||'[]')}catch(e){}try{r=JSON.parse(localStorage.getItem('dotgui_recent')||'[]')}catch(e){}
+    fill('favs',slugs(f),'No favorites yet. Tap the star on a game to add one.');fill('recent',slugs(r).slice(0,8),'Nothing played yet.')})});
 })();
 </script>
 </body>
