@@ -60,16 +60,15 @@
       <h1 id="welcome" style="margin:0;font-family:Outfit,system-ui,sans-serif;color:#fff;font-size:clamp(26px,5vw,40px);text-shadow:0 2px 12px #000a">Welcome Back!</h1>
       <img class="site-logo-img" src="media/full.png" width="250px" alt="Nova logo">
       <div class="site-logo-text">Nova Games</div>
-      <form id="searchform" action="https://duckduckgo.com/" method="get" target="_blank" rel="noopener">
-        <input type="text" name="q" placeholder="Search the web with DuckDuckGo" autocomplete="off" aria-label="Search the web">
-        <button type="submit">Search</button>
-      </form>
-      <button type="button" id="adreq-btn" style="padding:10px 18px;font-size:15px;border-radius:999px;border:2px solid #063a5c;background:#fff;color:#063a5c;cursor:pointer">Request to put an ad</button>
-      <div id="answerbox" style="display:none;width:min(520px,90vw);text-align:left;background:#fff;border:2px solid #063a5c;border-radius:16px;padding:14px 18px;color:#111;font-size:16px;line-height:1.45">
-        <div id="anstitle" style="font-weight:700;margin-bottom:6px"></div>
-        <div id="anstext"></div>
-        <div id="anslinks" style="margin-top:10px;font-size:14px"></div>
+      <div id="asknova" style="width:min(520px,90vw);background:#fff;border:2px solid #063a5c;border-radius:16px;overflow:hidden;color:#111;text-align:left">
+        <div style="background:#063a5c;color:#fff;padding:8px 14px;font-weight:700;font-size:15px">Nova AI &mdash; your friendly helper</div>
+        <div id="nlog" style="max-height:260px;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.4"></div>
+        <form id="nform" style="display:flex;gap:8px;padding:10px;border-top:1px solid #d5e3ee">
+          <input id="nin" type="text" maxlength="500" placeholder="Ask me anything!" autocomplete="off" aria-label="Ask Nova" style="flex:1;min-width:0;padding:10px 14px;font-size:16px;border-radius:999px;border:2px solid #063a5c;outline:none">
+          <button id="nbtn" type="submit" style="padding:10px 16px;font-size:16px;border-radius:999px;border:0;background:#063a5c;color:#fff;cursor:pointer">Ask Nova</button>
+        </form>
       </div>
+      <button type="button" id="adreq-btn" style="padding:10px 18px;font-size:15px;border-radius:999px;border:2px solid #063a5c;background:#fff;color:#063a5c;cursor:pointer">Request to put an ad</button>
       <div id="rows"></div>
     </main>
   </div>
@@ -96,44 +95,34 @@
         </script>
 <script>
 (function(){
-  var f=document.getElementById('searchform'),box=document.getElementById('answerbox'),
-      t=document.getElementById('anstitle'),x=document.getElementById('anstext'),l=document.getElementById('anslinks');
-  function links(q,wiki){
-    l.textContent='';
-    if(wiki){var a=document.createElement('a');a.href=wiki;a.target='_blank';a.rel='noopener';a.textContent='Read more on Wikipedia';l.appendChild(a);l.appendChild(document.createTextNode('  \u00b7  '));}
-    var d=document.createElement('a');d.href='https://duckduckgo.com/?q='+encodeURIComponent(q);d.target='_blank';d.rel='noopener';d.textContent='Search DuckDuckGo';l.appendChild(d);
+  var log=document.getElementById('nlog'),form=document.getElementById('nform'),inp=document.getElementById('nin'),btn=document.getElementById('nbtn');
+  var hist=[],busy=false,URL='https://gnvblyqmjqasdumgtdzb.supabase.co/functions/v1/nova-ai',KEY='sb_publishable_X7C0MaI1NjhlDRt-En-G8A_nTV8sZDV';
+  function add(role,text){
+    var d=document.createElement('div');d.textContent=text;
+    d.style.cssText='padding:8px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;word-wrap:break-word;'+
+      (role==='user'?'align-self:flex-end;background:#063a5c;color:#fff':'align-self:flex-start;background:#e8f2fa');
+    log.appendChild(d);log.scrollTop=log.scrollHeight;return d;
   }
-  function calc(str){
-    var s=str.toLowerCase().replace(/^(what is|what's|whats|calculate|solve|compute)\s+/,'').replace(/[?=]+\s*$/,'')
-      .replace(/\bplus\b/g,'+').replace(/\bminus\b/g,'-').replace(/\btimes\b|\bmultiplied by\b/g,'*').replace(/\bdivided by\b|\bover\b/g,'/')
-      .replace(/\bto the power of\b/g,'^').replace(/(\d)\s*x\s*(?=[\d(])/g,'$1*').replace(/\u00d7/g,'*').replace(/\u00f7/g,'/').replace(/,/g,'');
-    var m=s.match(/^([\d.]+)\s*%\s*of\s*([\d.]+)$/);if(m)return parseFloat(m[1])*parseFloat(m[2])/100;
-    if(!/^[\d+\-*\/^%().\s]*(sqrt\(|[\d+\-*\/^%().\s])*$/.test(s)||!/\d/.test(s)||!/[+\-*\/^%]|sqrt/.test(s))return null;
-    var i=0;
-    function ws(){while(s[i]===' ')i++}
-    function num(){ws();
-      if(s.substr(i,5)==='sqrt('){i+=5;var v=add();ws();if(s[i]!==')')throw 0;i++;return Math.sqrt(v)}
-      if(s[i]==='('){i++;var v=add();ws();if(s[i]!==')')throw 0;i++;return v}
-      if(s[i]==='-'){i++;return -pow()}
-      var st=i;while(/[\d.]/.test(s[i]||''))i++;if(st===i)throw 0;var n=parseFloat(s.slice(st,i));if(isNaN(n))throw 0;
-      ws();if(s[i]==='%'){i++;n=n/100}return n}
-    function pow(){var b=num();ws();if(s[i]==='^'){i++;return Math.pow(b,pow())}return b}
-    function mul(){var v=pow();for(;;){ws();var c=s[i];if(c==='*'){i++;v*=pow()}else if(c==='/'){i++;v/=pow()}else return v}}
-    function add(){var v=mul();for(;;){ws();var c=s[i];if(c==='+'){i++;v+=mul()}else if(c==='-'){i++;v-=mul()}else return v}}
-    try{var r=add();ws();if(i!==s.length||!isFinite(r))return null;return r}catch(e){return null}
-  }
-  f.addEventListener('submit',function(e){
+  add('assistant',"Hi there! I'm Nova, your friendly AI buddy. 👋 Ask me anything, or tell me what you're into and we can chat. What's your favorite game?");
+  form.addEventListener('submit',function(e){
     e.preventDefault();
-    var q=f.q.value.trim();if(!q)return;
-    box.style.display='block';t.textContent=q;
-    var c=calc(q);if(c!==null){t.textContent=q+' =';x.textContent=String(Math.round(c*1e10)/1e10);links(q,'');return;}
-    x.textContent='Looking that up...';links(q,'');
-    var url='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=extracts%7Cinfo&exintro=1&explaintext=1&exsentences=4&inprop=url&format=json&origin=*';
-    fetch(url).then(function(r){return r.json()}).then(function(j){
-      var p=j&&j.query&&j.query.pages;p=p&&p[Object.keys(p)[0]];
-      if(p&&p.extract){t.textContent=p.title;x.textContent=p.extract;links(q,p.fullurl);}
-      else{x.textContent='I could not find a quick answer for that. Try DuckDuckGo below.';}
-    }).catch(function(){x.textContent='Could not load an answer right now. Try DuckDuckGo below.';});
+    var q=inp.value.trim();if(!q||busy)return;
+    inp.value='';add('user',q);hist.push({role:'user',content:q});
+    busy=true;btn.disabled=true;var w=add('assistant','Thinking...');
+    var tok='';try{tok=sessionStorage.getItem('novaTok')||''}catch(x){}
+    fetch(URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({token:tok,messages:hist})})
+    .then(function(r){return r.json().catch(function(){return {error:'ai_error'}})})
+    .then(function(d){
+      if(d&&d.reply){w.textContent=d.reply;hist.push({role:'assistant',content:d.reply});}
+      else{
+        hist.pop();
+        var m={no_key:"Nova AI isn't switched on yet. Ask the site owner to finish setting it up.",
+          limit:"We've chatted a lot today! Come back tomorrow for more. 😊",
+          invalid:"Please sign in again to chat with me."}[d&&d.error]||"Hmm, I couldn't answer that just now. Please try again in a moment.";
+        w.textContent=m;
+      }
+    }).catch(function(){hist.pop();w.textContent="I couldn't connect. Check your internet and try again.";})
+    .then(function(){busy=false;btn.disabled=false;log.scrollTop=log.scrollHeight;});
   });
 })();
 </script>
