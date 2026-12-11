@@ -55,6 +55,11 @@
           <div id="cloak-preview"><img id="preview-icon" alt=""><span id="preview-title">Settings</span></div>
         </div>
         <div class="setting-section">
+          <h2>about:blank</h2>
+          <p class="desc">Opens Nova in a new tab whose address shows as about:blank. This only changes what the address bar says. It does not unblock anything. If pop-ups are blocked, allow them for this site first.</p>
+          <div class="setting-row"><button type="button" class="button" id="ab-btn" style="padding:0.5em 1em;font-size:1em;">Open in about:blank</button></div>
+        </div>
+        <div class="setting-section">
           <h2>Panic Key</h2>
           <p class="desc">Press the key anywhere to instantly cloak to Google and jump to your redirect. Typing in search boxes never triggers it.</p>
           <div class="setting-row">
@@ -87,6 +92,20 @@
           };
           var PANIC_DEFAULTS = { key: 'k', url: 'https://classroom.google.com', redirect: true };
           var tabCloaker = document.getElementById('tabCloaker');
+          document.getElementById('ab-btn').addEventListener('click', function () {
+            var w = null;
+            try { w = window.open('about:blank', '_blank'); } catch (e) {}
+            if (!w) { flash('Pop-up blocked. Allow pop-ups for this site and try again.'); return; }
+            try {
+              var d = w.document, f = d.createElement('iframe');
+              d.title = document.title;
+              f.src = new URL('start.html', location.href).href;
+              f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
+              d.body.style.cssText = 'margin:0;background:#000';
+              d.body.appendChild(f);
+              flash('Opened in a new tab.');
+            } catch (e) { flash('Could not open it.'); }
+          });
           var previewIcon = document.getElementById('preview-icon');
           var previewTitle = document.getElementById('preview-title');
           var ORIGINAL_TITLE = 'Settings | Nova Games';
