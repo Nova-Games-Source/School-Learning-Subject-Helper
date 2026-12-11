@@ -18,11 +18,31 @@
   <div id="main">
     <main>
       <div id="games">
-        <h1>Click here to enter nova games.</h1>
-        <button type="button" class="nav-btn" onclick="location.href='start.html'">Proceed</button>
+        <h1>Click here to open Nova Games</h1>
+        <button type="button" class="nav-btn" id="open-btn">Open</button>
+        <p id="open-status" style="color:#ffb4b4;min-height:1.5em"></p>
       </div>
     </main>
   </div>
+  <script>
+    document.getElementById('open-btn').addEventListener('click', function () {
+      var status = document.getElementById('open-status'), w = null;
+      try { w = window.open('about:blank', '_blank'); } catch (e) {}
+      if (!w) {
+        status.textContent = 'Pop-up blocked. Allow pop-ups for this site and tap Open again.';
+        return;
+      }
+      try {
+        var d = w.document, f = d.createElement('iframe');
+        d.title = 'Nova Games';
+        f.src = new URL('start.html', location.href).href;
+        f.title = 'Nova Games';
+        f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
+        d.body.style.cssText = 'margin:0;background:#000';
+        d.body.appendChild(f);
+      } catch (e) { status.textContent = 'Could not open it. Try again.'; }
+    });
+  </script>
   <script>
           // dotgui-panic: global panic key, guards typing
           document.addEventListener('keydown', function(e) {
