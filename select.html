@@ -45,7 +45,6 @@
             oninput="filterGames()"
           />
         </div>
-        <div id="cat-chips" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px auto;max-width:900px"></div>
         <div style="text-align:center;margin-bottom:8px"><button type="button" id="req-game-btn" style="padding:8px 16px;border-radius:999px;border:2px solid #099eda;background:transparent;color:#099eda;cursor:pointer;font-size:15px">Request a game</button></div>
         <div id="no-results-message" style="display:none; text-align:center; font-family: Ubuntu, sans-serif; color: #099eda; font-size: 1.2em; margin-top: 30px; background: rgba(0,0,0,0.7); border-radius: 12px; padding: 18px 24px; box-shadow: 0 2px 16px #00ffff33;">
           No results found.
@@ -593,17 +592,6 @@
       document.getElementById('recent').style.display = isSearching ? 'none' : '';
     }
     (function () {
-      var box = document.getElementById('cat-chips'), names = ['All', 'Favorites', 'Puzzle', 'Arcade', 'Action', 'Shooter', 'Racing', 'Sports', 'RPG', 'Horror', 'Multiplayer', 'Other'];
-      function draw() {
-        box.textContent = '';
-        names.forEach(function (n) {
-          var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
-          b.style.cssText = 'padding:6px 14px;border-radius:999px;border:1px solid #099eda;cursor:pointer;font-size:14px;' + (n === curCat ? 'background:#099eda;color:#fff' : 'background:transparent;color:#099eda');
-          b.onclick = function () { curCat = n; draw(); filterGames(); };
-          box.appendChild(b);
-        });
-      }
-      draw();
       document.addEventListener('novastate', filterGames);
       document.getElementById('req-game-btn').onclick = function () {
         if (!window.novaAuth || !window.novaAuth.call) { alert('Please wait a moment and try again.'); return; }
